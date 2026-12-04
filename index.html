@@ -1,0 +1,2605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Production Report &amp; Live Analytics Dashboard</title>
+<style>
+:root{
+  --bg:#070d19;
+  --bg-grad:radial-gradient(circle at 85% 0%, #102a4c 0%, #091224 48%, #060b14 100%);
+  --card:#0f192d;
+  --card-2:#14223c;
+  --ink:#f8fafc;
+  --mute:#94a3b8;
+  --line:#223556;
+  --head:linear-gradient(135deg,#0f2942 0%,#0e7490 55%,#0284c7 100%);
+  --inp:#172540;
+  --inpb:#38bdf8;
+  --tot:#162744;
+  --ok:#10b981;
+  --ok-soft:rgba(16,185,129,0.14);
+  --ng:#ef4444;
+  --ng-soft:rgba(239,68,68,0.14);
+  --warn:#f59e0b;
+  --warn-soft:rgba(245,158,11,0.15);
+  --accent:#22d3ee;
+  --accent-soft:rgba(34,211,238,0.14);
+  --shadow:0 12px 32px -8px rgba(0,0,0,0.55)
+}
+html[data-theme="light"]{
+  --bg:#eef2f7;
+  --bg-grad:linear-gradient(180deg,#e2e8f0 0%,#f8fafc 45%);
+  --card:#ffffff;
+  --card-2:#f8fafc;
+  --ink:#0f172a;
+  --mute:#64748b;
+  --line:#cbd5e1;
+  --head:linear-gradient(135deg,#0f172a 0%,#0369a1 65%,#0284c7 100%);
+  --inp:#fffbeb;
+  --inpb:#d97706;
+  --tot:#e0f2fe;
+  --ok:#059669;
+  --ok-soft:rgba(5,150,105,0.12);
+  --ng:#dc2626;
+  --ng-soft:rgba(220,38,38,0.12);
+  --warn:#d97706;
+  --warn-soft:rgba(217,119,6,0.12);
+  --accent:#0284c7;
+  --accent-soft:rgba(2,132,199,0.1);
+  --shadow:0 8px 24px -6px rgba(15,23,42,0.1)
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  background-image:var(--bg-grad);
+  background-attachment:fixed;
+  color:var(--ink);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased
+}
+.wrap{max-width:840px;margin:0 auto;padding:12px 12px 36px}
+.tb{display:flex;gap:7px;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.tb-g{display:flex;gap:6px;flex-wrap:wrap}
+.box{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden;margin-bottom:13px;box-shadow:var(--shadow)}
+.bh{background:var(--head);color:#fff;padding:11px 15px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bh h1{margin:0;font-size:15px;font-weight:800;letter-spacing:.02em}
+.bh small{opacity:.9;font-size:11px;display:block;margin-top:1px}
+.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:4px 11px;border-radius:999px;font-size:11px;font-weight:700}
+.bd{padding:14px 15px}
+.meta{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:600px){.meta{grid-template-columns:2.1fr 1.2fr 0.9fr}}
+.meta label,.flbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.stn-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.spill{
+  background:var(--card-2);
+  color:var(--mute);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:5px 11px;
+  font-size:11.5px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .15s ease
+}
+.spill:hover{border-color:var(--accent);color:var(--ink)}
+.spill.active{
+  background:var(--accent-soft);
+  color:var(--accent);
+  border-color:var(--accent);
+  box-shadow:0 0 0 1px var(--accent)
+}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center}
+th{background:var(--tot);font-size:11px;font-weight:700;letter-spacing:.03em}
+td.l{text-align:left;font-weight:700;background:var(--tot);white-space:nowrap;padding-left:9px}
+td.a,tr.t td{background:var(--tot);font-weight:700}
+#in{min-width:420px}#dtt{min-width:580px}
+#dtt td{text-align:right}#dtt td.l{text-align:left}
+input,select,textarea{
+  padding:7px 9px;
+  border:1px solid var(--inpb);
+  background:var(--inp);
+  color:var(--ink);
+  border-radius:7px;
+  font:inherit;
+  transition:border-color .15s,box-shadow .15s
+}
+textarea{resize:vertical;min-height:76px;line-height:1.45}
+input[type=number]{width:100%;min-width:54px;text-align:center;font-weight:700}
+#dtt input[type=number]{width:70px;text-align:right}
+select{font-weight:700;cursor:pointer}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+input.warn{border-color:var(--ng);box-shadow:0 0 0 2px var(--ng-soft)}
+input.mov{border:2px solid var(--accent);font-weight:700}
+.pgrid{display:grid;grid-template-columns:1fr;gap:11px}
+@media(min-width:600px){.pgrid{grid-template-columns:1fr 1fr}}
+.pfull{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.chip{
+  background:var(--accent-soft);
+  color:var(--accent);
+  border:1px solid rgba(34,211,238,.35);
+  border-radius:999px;
+  padding:3px 10px;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .15s ease
+}
+.chip:hover{background:var(--accent);color:#061322}
+.rep-box{
+  background:var(--card-2);
+  border:1px solid var(--line);
+  border-left:4px solid var(--accent);
+  border-radius:9px;
+  padding:13px 14px
+}
+.rep{font:700 13px/1.55 "Courier New",Courier,monospace;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+.act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button.btn{border:0;border-radius:8px;padding:8px 14px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:#fff;background:#0284c7;transition:transform .1s,opacity .15s}
+button.btn:hover{opacity:.92}
+button.btn:active{transform:scale(.98)}
+button.btn.pri{background:linear-gradient(135deg,#22d3ee 0%,#0284c7 100%);color:#051322}
+button.btn.ok{background:#059669}
+button.btn.sec{background:#334155}
+button.btn.warn{background:#d97706}
+button.btn.r{background:#dc2626}
+button.btn.sm{padding:5px 10px;font-size:11.5px}
+.sum td{text-align:right;padding:6px 10px}.sum td:first-child{text-align:left;color:var(--mute);font-weight:600}.sum td:last-child{font-weight:700}
+.sum td.o{color:var(--ok)}.sum td.n,.dt td.w{color:var(--ng)}
+[hidden]{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.74);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}
+.mb{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:420px;width:100%;box-shadow:0 20px 45px rgba(0,0,0,.55)}
+.mb p{margin:0 0 16px;font-size:14.5px;white-space:pre-line}
+.mact{display:flex;gap:8px;justify-content:flex-end}
+#hist td{text-align:left;padding:7px 10px}#hist td:last-child{text-align:right;white-space:nowrap}
+
+/* Show-Stopping Analytics Dashboard */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+@media(min-width:600px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{
+  background:var(--card-2);
+  border:1px solid var(--line);
+  border-top:3px solid var(--accent);
+  border-radius:11px;
+  padding:11px 12px;
+  min-width:0;
+  position:relative
+}
+.kpi.k-ok{border-top-color:var(--ok)}
+.kpi.k-warn{border-top-color:var(--warn)}
+.kpi.k-ng{border-top-color:var(--ng)}
+.kpi .l{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--mute);text-transform:uppercase}
+.kpi .v{font-size:23px;font-weight:800;line-height:1.18;margin-top:4px}
+.kpi .u{font-size:10px;color:var(--mute);margin-top:2px}
+.ds{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.ds h3{margin:0 0 9px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+.ds svg{width:100%;height:auto;display:block}
+.ax{fill:var(--mute);font-size:10px}.vl{fill:var(--ink);font-size:10px;font-weight:700}.gl{stroke:var(--line);stroke-width:1}
+.lg{display:flex;flex-wrap:wrap;gap:5px 13px;font-size:11px;color:var(--mute);margin-bottom:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.emp{padding:15px;text-align:center;color:var(--mute);font-size:13px;border:1px dashed var(--line);border-radius:9px}
+.trd-badge{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:800;background:var(--accent-soft);color:var(--accent)}
+.trd-badge.up{background:var(--ok-soft);color:var(--ok)}
+.trd-badge.dn{background:var(--ng-soft);color:var(--ng)}
+.hb{display:grid;grid-template-columns:76px 1fr 92px;gap:10px;align-items:center;margin:7px 0;font-size:12px}
+.hb b{text-align:right}
+.pb{height:12px;background:var(--line);border-radius:999px;overflow:hidden}.pb i{display:block;height:100%;border-radius:999px;background:var(--accent);transition:width .25s ease}
+.ach{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ach span{background:var(--tot);border:1px solid var(--line);border-radius:6px;padding:4px 9px;font-size:11.5px}
+.dns td{text-align:right}.dns td:first-child{text-align:left;font-weight:700;background:var(--tot)}
+.big{font-size:29px;font-weight:800;color:var(--accent)}
+.note{font-size:11.5px;color:var(--mute);line-height:1.5}
+@media print{
+ :root,html[data-theme="dark"],html[data-theme="light"]{--bg:#fff;--card:#fff;--card-2:#f8fafc;--ink:#000;--mute:#444;--line:#999;--head:#0f2942;--inp:#fff;--inpb:#fff;--tot:#e0f2fe;--ok:#059669;--ng:#dc2626;--accent:#0284c7}
+ @page{margin:10mm}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff}.wrap{max-width:none;padding:0}
+ .tb,.act,#hbox,.modal,.chips,.stn-bar{display:none!important}
+ input,select,textarea{border:none!important;background:transparent!important;outline:none!important;-webkit-appearance:none;appearance:none}
+ input::placeholder,textarea::placeholder{color:transparent}
+ .box{break-inside:avoid;box-shadow:none}
+}
+
+#stnBar{display:none!important}
+#shpvExt{margin-bottom:14px}
+#extNav{position:relative;z-index:2;gap:7px}
+#extNav .spill{white-space:nowrap}
+@media(max-width:640px){#extNav{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px}#extNav .spill{flex:0 0 auto}}
+
+
+/* ===== v2 additions ===== */
+.pgrid3{display:grid;grid-template-columns:1fr;gap:11px}
+@media(min-width:560px){.pgrid3{grid-template-columns:repeat(3,1fr)}}
+.pgrid4{display:grid;grid-template-columns:1fr;gap:11px}
+@media(min-width:560px){.pgrid4{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:900px){.pgrid4{grid-template-columns:repeat(4,1fr)}}
+.meta > label:first-child{display:none}
+@media(min-width:600px){.meta{grid-template-columns:1.2fr .9fr}}
+#prodBar select,#extFilters select,#extFilters input,#prodBar input,#extEditor input,#extEditor select,#extEditor textarea,#savedPanel input,#savedPanel select{width:100%;min-height:38px}
+#productionStationNav .spill{white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#059669;color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;font-size:13px;z-index:60;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.toast.bad{background:#dc2626}
+.rc{border:1px solid var(--line);background:var(--card-2);border-radius:10px;padding:10px;margin-bottom:12px}
+.rch{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:8px}
+.rch span{font-size:12px;color:var(--mute);font-weight:700}
+.rch .tg{background:var(--warn-soft);color:var(--warn);padding:2px 8px;border-radius:999px}
+.rct{font-size:12px}.rct th,.rct td{padding:5px 7px;white-space:nowrap}
+.rcd{font-size:12.5px;line-height:1.55;margin-top:6px}
+.rcw{overflow-wrap:anywhere}
+.pbar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:3px;min-width:70px}
+.pbar i{display:block;height:100%;background:var(--ok)}
+.st{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.st.ok{background:var(--ok-soft);color:var(--ok)}.st.wn{background:var(--warn-soft);color:var(--warn)}.st.ng{background:var(--ng-soft);color:var(--ng)}.st.mu{background:var(--line);color:var(--mute)}
+.big2{font-size:20px;font-weight:800;color:var(--accent)}
+.nw{white-space:nowrap}
+@media(max-width:600px){button.btn{min-height:40px}.act .btn{flex:1 1 calc(50% - 8px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <!-- TOP BACKUP & EXPORT TOOLBAR -->
+ <div class="tb">
+  <div class="tb-g">
+   <button class="btn ok sm" id="linkf" title="Link a local .json file on your device so every entry auto-saves directly into it">Link Local File</button>
+   <button class="btn sec sm" id="expj">Save Backup (.json)</button>
+   <button class="btn sec sm" id="impj">Load Backup</button>
+   <input type="file" id="impf" accept=".json,application/json" hidden>
+  </div>
+  <div class="tb-g">
+   <button class="btn sec sm" id="thm">Light Mode</button>
+   <button class="btn sec sm" id="prn">Print</button>
+   <button class="btn sec sm" id="dl">Download HTML</button>
+  </div>
+ </div>
+
+
+  <!-- SHPV EXTENSION: additive navigation and pages -->
+  <section class="box" id="shpvExt">
+    <div class="bh"><div><h1>SHPV PRODUCTION CONTROL CENTER</h1><small>All 10 stations · FG credit · Plan vs Actual</small></div><span class="pill" id="extSaveState">Offline · saved on this device</span></div>
+    <div class="bd">
+      <div class="stn-bar" id="extNav" aria-label="Main navigation">
+        <button type="button" class="spill active" data-page="overview" id="navDashboard">LIVE DASHBOARD</button>
+        <button type="button" class="spill" id="navProductionReport">PRODUCTION REPORT</button>
+      </div>
+      <div id="prodBar" hidden>
+        <div class="pgrid3" style="margin-top:10px">
+          <label class="flbl">Station (all 10)<select id="prodSel" aria-label="Select station"></select></label>
+          <label class="flbl">All-Stations Report Date<input type="date" id="allDate"></label>
+          <label class="flbl">Shift<select id="allShift"><option value="">All shifts</option><option>A</option><option>B</option><option>C</option></select></label>
+        </div>
+        <div class="stn-bar" id="productionStationNav" aria-label="Production report stations"></div>
+        <div class="act"><button type="button" class="btn ok" data-act="copyAll">Copy All Stations WhatsApp Report</button><button type="button" class="btn sec sm" data-act="xlsxAll">Station Excel</button><button type="button" class="btn sec sm" data-act="pdfAll">Station PDF</button></div>
+      </div>
+      <div class="act" id="dashboardTools" style="margin-top:10px">
+        <button type="button" class="btn sec sm" data-act="settings">Target Settings</button>
+        <button type="button" class="btn sec sm" data-act="history">Historical Reports</button>
+      </div>
+      <div id="extFilters" class="pgrid4" style="margin:12px 0">
+        <label class="flbl">Date <input type="date" id="xfDate"></label>
+        <label class="flbl">Shift <select id="xfShift"><option value="">All shifts</option><option>A</option><option>B</option><option>C</option></select></label>
+        <label class="flbl">Station <select id="xfStation"><option value="">All stations</option></select></label>
+        <label class="flbl">PP Number <input id="xfPP" placeholder="Search PP number"></label>
+        <div class="act pfull" style="margin:0"><button type="button" class="btn sec sm" data-act="fLatest">Latest date</button><button type="button" class="btn sec sm" data-act="fAll">All dates / reset</button></div>
+      </div>
+      <div id="extOverview"></div><div id="extDetail" hidden></div>
+      <div id="extEditor" hidden></div>
+      <div id="extSettings" hidden></div><div id="extHistory" hidden></div>
+    </div>
+  </section>
+
+ <!-- 1. TOP STATION SELECTOR, DATE & SHIFT CARD -->
+ <div class="box">
+  <div class="bh">
+   <div>
+    <h1 id="mainTitle">Solar Production Report</h1>
+    <small id="mainSub">Select Station &middot; 8-Hour Shift &middot; Auto-Saved</small>
+   </div>
+   <span class="pill" id="sst">Auto-save active</span>
+  </div>
+  <div class="note" id="warn" hidden style="color:var(--ng);font-weight:700;padding:7px 15px">Browser storage is unavailable or blocked: entries will NOT persist across refresh.</div>
+  <div class="bd">
+   <div class="meta">
+    <label>Station
+     <select id="stn">
+      <option value="Stringer & Bussing">Stringer &amp; Bussing</option>
+      <option value="Laminator">Laminator</option>
+      <option value="1 – Glass Loading">1 – Glass Loading</option>
+      <option value="2nd Glass loading">2nd Glass loading</option>
+      <option value="360° Visual inspection">360° Visual inspection</option>
+      <option value="Testing">Testing</option>
+      <option value="Auto framing">Auto framing</option>
+     </select>
+    </label>
+    <label>Date<input id="date" type="date"></label>
+    <label>Shift
+     <select id="shift">
+      <option value="">Select</option>
+      <option value="A">A</option>
+      <option value="B">B</option>
+      <option value="C">C</option>
+     </select>
+    </label>
+   </div>
+
+   <!-- QUICK STATION PILLS AT TOP -->
+   <div class="stn-bar" id="stnBar" role="tablist" aria-label="Stations" hidden>
+    <button type="button" class="spill active" data-s="Stringer & Bussing">Stringer &amp; Bussing</button>
+    <button type="button" class="spill" data-s="Laminator">Laminator</button>
+    <button type="button" class="spill" data-s="1 – Glass Loading">1 – Glass Loading</button>
+    <button type="button" class="spill" data-s="2nd Glass loading">2nd Glass loading</button>
+    <button type="button" class="spill" data-s="360° Visual inspection">360° Visual inspection</button>
+    <button type="button" class="spill" data-s="Testing">Testing</button>
+    <button type="button" class="spill" data-s="Auto framing">Auto framing</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- 2. HOURLY INPUT TABLE (ADAPTS TO EACH STATION) -->
+ <div class="box">
+  <div class="bh">
+   <div>
+    <h1>Hourly Input</h1>
+    <small id="inSub">Enter hourly production values (1st hr – 8th hr)</small>
+   </div>
+   <button type="button" class="btn warn sm" id="sampleBtn">Load Sample</button>
+  </div>
+  <div class="bd tw">
+   <table id="in">
+    <thead id="inHead"></thead>
+    <tbody id="inBody"></tbody>
+    <tfoot id="inFoot"></tfoot>
+   </table>
+  </div>
+ </div>
+
+ <!-- 2B. STATION-SPECIFIC FIELDS PANEL -->
+ <div class="box" id="extraBox">
+  <div class="bh">
+   <div>
+    <h1 id="extraTitle">Station Parameters</h1>
+    <small id="extraSub">Station-specific report fields</small>
+   </div>
+  </div>
+  <div class="bd" id="extraBody"></div>
+ </div>
+
+ <!-- 3. WHATSAPP REPORT PREVIEW & EXPORT ACTIONS -->
+ <div class="box">
+  <div class="bh">
+   <div>
+    <h1>WhatsApp Production Report Preview</h1>
+    <small>Formatted for direct WhatsApp sharing &middot; Downtime reasons automatically synced</small>
+   </div>
+  </div>
+  <div class="bd">
+   <div class="rep-box"><div class="rep" id="rep"></div></div>
+   <div class="act">
+    <button type="button" class="btn pri" id="copy">Copy Report</button>
+    <button type="button" class="btn ok" id="sv" title="Submit this report: it is stored and shown under the form">Save Shift</button>
+    <button type="button" class="btn" id="ns">New Shift</button>
+    <button type="button" class="btn sec" id="dx">DOWNLOAD EXCEL</button>
+    <button type="button" class="btn sec" id="dp">DOWNLOAD PDF</button>
+    <button type="button" class="btn r" id="clr">Clear</button>
+   </div>
+   <div class="note" id="msg" style="margin-top:8px;font-weight:700;color:var(--accent)"></div>
+  </div>
+ </div>
+
+ <!-- 4. STRINGER 8-HOUR SUMMARY & NG COST -->
+ <div class="box" id="sumBox">
+  <div class="bh"><h1>8-Hour Summary</h1></div>
+  <div class="bd"><table class="sum"><tbody id="sum"></tbody></table></div>
+ </div>
+
+ <div class="box" id="ngBox">
+  <div class="bh"><h1>TOTAL NG STRINGS</h1><small>Sum of the 8 hourly NG values &middot; automatic</small></div>
+  <div class="bd">
+   <table class="sum"><tbody id="ngt"></tbody></table>
+   <div class="ds" style="margin-top:10px">
+    <h3>NG COST CALCULATOR</h3>
+    <table class="sum"><tbody>
+     <tr><td>Total NG Strings</td><td id="cn1"></td></tr>
+     <tr><td>Cells / String</td><td>6</td></tr>
+     <tr><td>Cell Price</td><td>&#8377; <input id="cp" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" style="width:100px"></td></tr>
+     <tr><td>Total NG Cell Cost</td><td id="cost" style="font-size:18px"></td></tr>
+    </tbody></table>
+    <div class="note" id="cf"></div>
+   </div>
+  </div>
+ </div>
+
+ <!-- 5. SAVED SHIFTS ARCHIVE -->
+ <div class="box" id="hbox" hidden>
+  <div class="bh"><div><h1>Saved Shifts</h1><small>Stored separately across all stations; Clear and New Shift automatically back up here</small></div></div>
+  <div class="bd tw"><table><tbody id="hist"></tbody></table></div>
+ </div>
+
+ <!-- 6. DOWNTIME CALCULATOR -->
+ <div class="box dt">
+  <div class="bh">
+   <div>
+    <h1>DOWNTIME</h1>
+    <small>Cycle = 3600 &divide; Target &middot; Any Reason entered below syncs directly into the WhatsApp Report</small>
+   </div>
+   <select id="hr" aria-label="Period">
+    <option value="all">Shift (all hours)</option>
+    <option value="1st">1st Hr</option>
+    <option value="2nd">2nd Hr</option>
+    <option value="3rd">3rd Hr</option>
+    <option value="4th">4th Hr</option>
+    <option value="5th">5th Hr</option>
+    <option value="6th">6th Hr</option>
+    <option value="7th">7th Hr</option>
+    <option value="8th">8th Hr</option>
+   </select>
+  </div>
+  <div class="bd">
+   <div class="tw">
+    <table id="dtt">
+     <thead>
+      <tr>
+       <th>Unit</th>
+       <th>Target / hr</th>
+       <th>Actual</th>
+       <th>Cycle Time</th>
+       <th>Prod. Time</th>
+       <th>Downtime (min)</th>
+       <th>Reason (Syncs to Report)</th>
+      </tr>
+     </thead>
+     <tbody id="dtBody"></tbody>
+    </table>
+   </div>
+   <div class="note" id="dtn" style="margin-top:6px"></div>
+  </div>
+ </div>
+
+ <!-- 7. OVERALL DOWNTIME -->
+ <div class="box">
+  <div class="bh"><h1>OVERALL DOWNTIME</h1><small>Sum of the 8 hourly downtime values</small></div>
+  <div class="bd" id="ov"></div>
+ </div>
+
+ <!-- 8. LIVE ANALYTICS DASHBOARD -->
+ <div class="box" id="dash">
+  <div class="bh"><div><h1 id="dashTitle">LIVE PRODUCTION ANALYTICS DASHBOARD</h1><small id="dsub"></small></div></div>
+  <div class="bd" id="dbody"></div>
+ </div>
+
+
+
+
+ <!-- SUBMITTED REPORTS (moved under the active entry form by script) -->
+ <div class="box" id="savedPanel" hidden>
+  <div class="bh"><div><h1 id="savedTitle">Submitted Reports</h1><small id="savedCount"></small></div></div>
+  <div class="bd">
+   <div class="pgrid3" style="margin-bottom:10px">
+    <label class="flbl">Filter Date<input type="date" id="sfDate"></label>
+    <label class="flbl">Filter Shift<select id="sfShift"><option value="">All shifts</option><option>A</option><option>B</option><option>C</option></select></label>
+    <label class="flbl">Filter PP Number<input id="sfPP" placeholder="Search PP number"></label>
+   </div>
+   <div id="savedList"></div>
+  </div>
+ </div>
+ <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+ <!-- CONFIRMATION MODAL -->
+ <div class="modal" id="modal" hidden>
+  <div class="mb">
+   <p id="mt"></p>
+   <div class="mact"><button type="button" class="btn sec" id="mc">CANCEL</button><button type="button" class="btn r" id="mo">OK</button></div>
+  </div>
+ </div>
+
+ <div class="note">Every entry is automatically saved per station in LocalStorage &amp; IndexedDB. Switching stations, refreshing, or closing the browser will never erase your data; confirming <b>Clear</b> or <b>New Shift</b> automatically archives your current data into <b>Saved Shifts</b> below before resetting the active form so you can restore it anytime with <b>Load</b>.</div>
+</div>
+
+<script>
+/* ==========================================================================
+   CONSTANTS, STATIONS & STORAGE KEYS
+   ========================================================================== */
+var ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
+var SPM = 12, H = 8;
+
+var STATIONS = {
+  STR: "Stringer & Bussing",
+  LAM: "Laminator",
+  GL1: "1 – Glass Loading",
+  GL2: "2nd Glass loading",
+  VIS: "360° Visual inspection",
+  TST: "Testing",
+  FRM: "Auto framing"
+};
+
+var STATION_KEYS = {
+  "Stringer & Bussing": "stringer_current_shift",
+  "Laminator": "laminator_current_shift_v2",
+  "1 – Glass Loading": "gl1_current_shift_v1",
+  "2nd Glass loading": "gl2_current_shift_v1",
+  "360° Visual inspection": "vis_current_shift_v1",
+  "Testing": "tst_current_shift_v1",
+  "Auto framing": "frm_current_shift_v1"
+};
+
+var KEY_ACTIVE_STN = "solar_active_station_v3";
+var KEY_THEME = "solar_theme_v3";
+var HKEY = "solar_all_saved_shifts_v3";
+var LEGACY_HKEY = "stringer_saved_shifts";
+var COL = ["#22d3ee", "#10b981", "#f59e0b", "#a78bfa", "#f472b6"];
+
+var $ = function(id) { return document.getElementById(id); };
+var num = function(v) { var n = parseFloat(v); return isFinite(n) && n > 0 ? Math.floor(n) : 0; };
+var hasVal = function(v) { return String(v === undefined || v === null ? "" : v).trim() !== ""; };
+var pad2 = function(n) { n = Math.max(0, Math.floor(isFinite(n) ? n : 0)); return n < 10 ? "0" + n : String(n); };
+var pct = function(n) { return (isFinite(n) ? n : 0).toFixed(2) + "%"; };
+var f2 = function(n) { return (isFinite(n) ? n : 0).toFixed(2); };
+var fm = function(n) { return String(+((isFinite(n) ? n : 0)).toFixed(2)); };
+var fmt = function(n) { return (isFinite(n) ? n : 0).toLocaleString("en-US"); };
+var inr = function(n) { return (isFinite(n) ? n : 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+var hrmin = function(t) {
+  t = Math.round((isFinite(t) ? t : 0) * 100) / 100;
+  var h = Math.floor(t / 60);
+  var mm = t - h * 60, ms = fm(mm);
+  if (mm < 10) ms = "0" + ms;
+  return h + " hr " + ms + " min";
+};
+var esc = function(t) { return String(t).replace(/[&<>"]/g, function(c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+var r2 = function(n) { return Math.round(n * 100) / 100; };
+var sumA = function(a) { return a.reduce(function(x, y) { return x + y; }, 0); };
+
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function cn(v) { if (v === null || v === undefined || v === "") return ""; var n = parseFloat(v); return isFinite(n) && n >= 0 ? n : ""; }
+function cs(v) { return typeof v === "string" ? v : ""; }
+function iso(v) {
+  v = String(v || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  var m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  return m ? m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2) : "";
+}
+function dmy(v) {
+  var m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? m[3] + "/" + m[2] + "/" + m[1] : "";
+}
+
+function curStn() { return $("stn").value; }
+function unitCount() {
+  var s = curStn();
+  if (s === STATIONS.STR) return 3;
+  if (s === STATIONS.LAM) return 5;
+  if (s === STATIONS.FRM) return 2;
+  return 1;
+}
+function unitNames() {
+  var s = curStn();
+  if (s === STATIONS.STR) return ["M/C-01", "M/C-02", "M/C-03"];
+  if (s === STATIONS.LAM) return ["Lam 1", "Lam 2", "Lam 3", "Lam 4", "Lam 5"];
+  if (s === STATIONS.FRM) return ["M/C-01", "M/C-02"];
+  return [s];
+}
+
+function newOvr() { var a = []; for (var h = 0; h <= H; h++) a.push([null, null, null, null, null]); return a; }
+function newRsn() { var a = []; for (var h = 0; h < H; h++) a.push(["", "", "", "", ""]); return a; }
+
+var hOvr = [null, null, null, null, null, null, null, null];
+var aOvr = newOvr();
+var rsn = newRsn();
+var shiftRsn = ["", "", "", "", ""];
+var reportText = "";
+var dirty = false;
+var LASTD = null;
+var prevShift = "";
+
+/* ==========================================================================
+   BUILD STATION-SPECIFIC UI (TABLES & EXTRA FIELDS)
+   ========================================================================== */
+function buildStationUI() {
+  var s = curStn(), C = unitCount(), names = unitNames();
+  $("mainTitle").textContent = s + " Production Report";
+  $("mainSub").textContent = s + " \u00b7 8-Hour Shift \u00b7 Independent Auto-Save";
+  $("dashTitle").textContent = s.toUpperCase() + " — LIVE ANALYTICS DASHBOARD";
+
+  // Sync top quick pills
+  [].slice.call(document.querySelectorAll("#stnBar .spill")).forEach(function(b) {
+    b.classList.toggle("active", b.dataset.s === s);
+  });
+
+  $("sumBox").hidden = (s !== STATIONS.STR);
+  $("ngBox").hidden = (s !== STATIONS.STR);
+
+  // 1. Hourly Input Table
+  if (s === STATIONS.STR) {
+    $("inSub").textContent = "Enter Module count and NG strings for M/C-01, M/C-02, M/C-03";
+    $("inHead").innerHTML = '<tr><th rowspan="2">Hour</th><th colspan="2">M/C-01</th><th colspan="2">M/C-02</th><th colspan="2">M/C-03</th><th rowspan="2">Total<br>Modules</th></tr>' +
+      '<tr><th>Module</th><th>NG</th><th>Module</th><th>NG</th><th>Module</th><th>NG</th></tr>';
+    var b = "";
+    for (var h = 0; h < H; h++) {
+      b += '<tr><td class="l">' + ORD[h] + ' hr</td>';
+      for (var j = 1; j <= 3; j++) {
+        b += '<td><input id="m' + j + '_' + h + '" type="number" min="0" step="1" inputmode="numeric"></td>' +
+             '<td><input id="n' + j + '_' + h + '" type="number" min="0" step="1" inputmode="numeric"></td>';
+      }
+      b += '<td class="a" id="tt' + h + '">0</td></tr>';
+    }
+    $("inBody").innerHTML = b;
+    $("inFoot").innerHTML = "";
+  } else if (s === STATIONS.LAM) {
+    $("inSub").textContent = "Enter hourly production count across Lam 1 to Lam 5";
+    $("inHead").innerHTML = '<tr><th>Hour</th><th>Lam 1</th><th>Lam 2</th><th>Lam 3</th><th>Lam 4</th><th>Lam 5</th><th>Hourly Total</th></tr>';
+    var b = "";
+    for (var h = 0; h < H; h++) {
+      b += '<tr><td class="l">' + ORD[h] + ' hr</td>';
+      for (var j = 1; j <= 5; j++) b += '<td><input id="m' + j + '_' + h + '" type="number" min="0" step="1" inputmode="numeric"></td>';
+      b += '<td class="a" id="tt' + h + '">0</td></tr>';
+    }
+    $("inBody").innerHTML = b;
+    $("inFoot").innerHTML = '<tr class="t"><td class="l">TOTAL</td><td id="lt0">0</td><td id="lt1">0</td><td id="lt2">0</td><td id="lt3">0</td><td id="lt4">0</td><td id="gtot" style="color:var(--accent)">0</td></tr>';
+  } else if (s === STATIONS.FRM) {
+    $("inSub").textContent = "Enter hourly production for M/C: 01 / 02 across 1st hr to 8th hr";
+    $("inHead").innerHTML = '<tr><th>Hour</th><th>M/C: 01</th><th>M/C: 02</th><th>Hourly Total</th></tr>';
+    var b = "";
+    for (var h = 0; h < H; h++) {
+      b += '<tr><td class="l">' + ORD[h] + ' hr</td>' +
+           '<td><input id="m1_' + h + '" type="number" min="0" step="1" inputmode="numeric"></td>' +
+           '<td><input id="m2_' + h + '" type="number" min="0" step="1" inputmode="numeric"></td>' +
+           '<td class="a" id="tt' + h + '">0</td></tr>';
+    }
+    $("inBody").innerHTML = b;
+    $("inFoot").innerHTML = '<tr class="t"><td class="l">TOTAL</td><td id="lt0">0</td><td id="lt1">0</td><td id="gtot" style="color:var(--accent)">0</td></tr>';
+  } else {
+    var colTitle = (s === STATIONS.GL1) ? "Production Qty" : "Production";
+    $("inSub").textContent = "Enter hourly production values from 1st hr to 8th hr";
+    $("inHead").innerHTML = '<tr><th>Hour</th><th>' + colTitle + '</th></tr>';
+    var b = "";
+    for (var h = 0; h < H; h++) {
+      var lbl = (s === STATIONS.GL1) ? (ORD[h] + " Hour") : (ORD[h] + " hr");
+      b += '<tr><td class="l">' + lbl + '</td><td><input id="m1_' + h + '" type="number" min="0" step="1" inputmode="numeric"></td></tr>';
+    }
+    $("inBody").innerHTML = b;
+    $("inFoot").innerHTML = '<tr class="t"><td class="l">TOTAL</td><td id="gtot" style="color:var(--accent)">0</td></tr>';
+  }
+
+  // 2. Extra Station-Specific Fields
+  if (s === STATIONS.STR) {
+    $("extraBox").hidden = true;
+    $("extraBody").innerHTML = "";
+  } else if (s === STATIONS.LAM) {
+    $("extraBox").hidden = false;
+    $("extraTitle").textContent = "Laminator Shift Details";
+    $("extraSub").textContent = "Reason, Unloading module & Next stage stop";
+    $("extraBody").innerHTML = '<div class="pgrid">' +
+      '<div class="pfull"><span class="flbl">Reason</span><input id="fReason" type="text" style="width:100%" placeholder="e.g., low input"></div>' +
+      '<div><span class="flbl">Unloading module</span><input id="fUnload" type="text" style="width:100%" placeholder="00no\'s"></div>' +
+      '<div><span class="flbl">Next stage stop</span><input id="fNextStop" type="text" style="width:100%" placeholder="Leave blank if none"></div>' +
+      '</div>';
+  } else if (s === STATIONS.GL1) {
+    $("extraBox").hidden = false;
+    $("extraTitle").textContent = "1 – Glass Loading Details";
+    $("extraSub").textContent = "Downtime & Reason for Downtime (e.g., Buffer Full)";
+    $("extraBody").innerHTML = '<div class="pgrid">' +
+      '<div><span class="flbl">Downtime</span><input id="fDowntime" type="text" style="width:100%" placeholder="e.g., 26.8min"></div>' +
+      '<div><span class="flbl">Reason for Downtime</span><input id="fReason" type="text" style="width:100%" placeholder="e.g., Buffer Full">' +
+      '<div class="chips" data-target="fReason"><span class="chip" data-v="Buffer Full">Buffer Full</span><span class="chip" data-v="Low input">Low input</span><span class="chip" data-v="Glass rack change">Glass rack change</span></div></div>' +
+      '</div>';
+  } else if (s === STATIONS.GL2) {
+    $("extraBox").hidden = false;
+    $("extraTitle").textContent = "2nd Glass Loading Details";
+    $("extraSub").textContent = "Reason, Downtime, Next stage stops & Output Buffer";
+    $("extraBody").innerHTML = '<div class="pgrid">' +
+      '<div class="pfull"><span class="flbl">Reason</span><input id="fReason" type="text" style="width:100%" placeholder="e.g., Auto strip machine vaccum issue OEM observation (low input)"></div>' +
+      '<div><span class="flbl">Downtime</span><input id="fDowntime" type="text" style="width:100%" placeholder="e.g., 50.minutes"></div>' +
+      '<div><span class="flbl">Next stage stops</span><input id="fNextStop" type="text" style="width:100%" placeholder="Leave blank if none"></div>' +
+      '<div class="pfull"><span class="flbl">Output Buffer</span><input id="fBuffer" type="text" style="width:100%" placeholder="Enter output buffer status"></div>' +
+      '</div>';
+  } else if (s === STATIONS.VIS) {
+    $("extraBox").hidden = false;
+    $("extraTitle").textContent = "360° Visual Inspection Details";
+    $("extraSub").textContent = "Reason list, Downtime, Next stage stops, Break & Buffer";
+    $("extraBody").innerHTML = '<div class="pgrid">' +
+      '<div class="pfull"><span class="flbl">Reason</span><textarea id="fReason" placeholder="*MES scanner sometime not scanning.\n* More modules cleaning issue"></textarea>' +
+      '<div class="chips" data-append="fReason">' +
+      '<span class="chip" data-v="*MES scanner sometime not scanning.">+ MES scanner</span>' +
+      '<span class="chip" data-v="* More modules cleaning issue">+ Cleaning issue</span>' +
+      '<span class="chip" data-v="* Jb rework modules unloading.">+ JB rework</span>' +
+      '<span class="chip" data-v="* Manual fixed label">+ Manual label</span>' +
+      '<span class="chip" data-v="* Barcode shift modules coming after checking unloading.">+ Barcode shift</span>' +
+      '<span class="chip" data-v="* Low input">+ Low input</span>' +
+      '</div></div>' +
+      '<div><span class="flbl">Downtime</span><input id="fDowntime" type="text" style="width:100%" placeholder="Enter downtime"></div>' +
+      '<div><span class="flbl">Next stage stops</span><input id="fNextStop" type="text" style="width:100%" placeholder="e.g., 10 minutes"></div>' +
+      '<div><span class="flbl">Break</span><input id="fBreak" type="text" style="width:100%" placeholder="Enter break"></div>' +
+      '<div><span class="flbl">Buffer</span><input id="fBuffer" type="text" style="width:100%" placeholder="Enter buffer"></div>' +
+      '</div>';
+  } else if (s === STATIONS.TST) {
+    $("extraBox").hidden = false;
+    $("extraTitle").textContent = "Testing Station Details";
+    $("extraSub").textContent = "PP.NO., FG total, Reason items, Next stage stops & Curing inside";
+    $("extraBody").innerHTML = '<div class="pgrid">' +
+      '<div><span class="flbl">PP.NO.</span><input id="fPpNo" type="text" style="width:100%" placeholder="e.g., 400000280"></div>' +
+      '<div><span class="flbl">FG total</span><input id="fFgTotal" type="text" style="width:100%" placeholder="Enter FG total"></div>' +
+      '<div class="pfull"><span class="flbl">Reason</span><textarea id="fReason" placeholder="* auto sorting system update 15min\n* MES scanner randomly not scanning\n* all module cleaning issue"></textarea>' +
+      '<div class="chips" data-append="fReason">' +
+      '<span class="chip" data-v="* auto sorting system update 15min">+ Auto sorting update</span>' +
+      '<span class="chip" data-v="* MES scanner randomly not scanning">+ MES scanner</span>' +
+      '<span class="chip" data-v="* all module cleaning issue">+ Cleaning issue</span>' +
+      '</div></div>' +
+      '<div><span class="flbl">Next stage stops</span><input id="fNextStop" type="text" style="width:100%" placeholder="Enter next stage stops"></div>' +
+      '<div><span class="flbl">Curing inside</span><input id="fCuring" type="text" style="width:100%" placeholder="Enter curing inside"></div>' +
+      '</div>';
+  } else if (s === STATIONS.FRM) {
+    $("extraBox").hidden = false;
+    $("extraTitle").textContent = "Auto Framing Details";
+    $("extraSub").textContent = "Reason, Downtime & Next stage stop";
+    $("extraBody").innerHTML = '<div class="pgrid">' +
+      '<div class="pfull"><span class="flbl">Reason</span><textarea id="fReason" placeholder="* No input"></textarea>' +
+      '<div class="chips" data-target="fReason"><span class="chip" data-v="* No input">No input</span><span class="chip" data-v="* Framing full">Framing full</span></div></div>' +
+      '<div><span class="flbl">Downtime</span><input id="fDowntime" type="text" style="width:100%" placeholder="e.g., 24 minute"></div>' +
+      '<div><span class="flbl">Next stage stop</span><input id="fNextStop" type="text" style="width:100%" placeholder="Leave blank if none"></div>' +
+      '</div>';
+  }
+
+  // 3. Downtime Table Rows
+  var dt = "";
+  for (var j = 1; j <= C; j++) {
+    dt += '<tr><td class="l">' + names[j - 1] + '</td>' +
+      '<td><input id="t' + j + '" type="number" min="0" step="any" inputmode="decimal" placeholder="Target"></td>' +
+      '<td><input id="a' + j + '" type="number" min="0" step="any" inputmode="decimal"></td>' +
+      '<td class="a" id="cy' + j + '"></td>' +
+      '<td class="a" id="pr' + j + '"></td>' +
+      '<td class="a" id="dm' + j + '"></td>' +
+      '<td><input id="rs' + j + '" type="text" maxlength="80" placeholder="Reason" style="width:140px;text-align:left"></td></tr>';
+  }
+  dt += '<tr class="t"><td class="l">OVERALL</td><td id="oT">0</td><td id="oA">0</td><td id="oC"></td><td id="oP"></td>' +
+    '<td class="a"><input id="oDi" type="number" step="any" inputmode="decimal" placeholder="min"></td><td></td></tr>';
+  $("dtBody").innerHTML = dt;
+
+  wireDynamicInputs();
+}
+
+/* ==========================================================================
+   DOWNTIME REASON SYNC INTO WHATSAPP REPORT
+   ========================================================================== */
+function collectDowntimeReasons(D) {
+  var C = unitCount(), names = unitNames(), sh = $("shift").value || "", items = [];
+  for (var h = 0; h < H; h++) {
+    var P = pCalc(D, h + 1);
+    for (var j = 0; j < C; j++) {
+      var r = String(rsn[h][j] || "").trim(), m = Math.round(P.dm[j]);
+      if (r) {
+        var dtTxt = (P.ok[j] && m > 0) ? (" " + m + "mins") : "";
+        items.push(ORD[h] + " hr - " + names[j] + (sh ? " (" + (j + 1) + sh + ")" : "") + ": " + r + dtTxt);
+      }
+    }
+  }
+  var P0 = pCalc(D, 0);
+  for (var j = 0; j < C; j++) {
+    var sr = String(shiftRsn[j] || "").trim(), sm = Math.round(P0.dm[j]);
+    if (sr) {
+      var sdtTxt = (P0.ok[j] && sm > 0) ? (" " + sm + "mins") : "";
+      items.push("Shift - " + names[j] + (sh ? " (" + (j + 1) + sh + ")" : "") + ": " + sr + sdtTxt);
+    }
+  }
+  return items;
+}
+
+function mergeReasonLines(manualText, dtReasons) {
+  var base = String(manualText || "").trim();
+  if (!dtReasons.length) return base;
+  var extra = dtReasons.join("\n");
+  return base ? (base + "\n" + extra) : extra;
+}
+
+/* ==========================================================================
+   CALCULATIONS & STATION-SPECIFIC WHATSAPP REPORT GENERATION
+   ========================================================================== */
+function hourUsed(h) {
+  var s = curStn(), C = unitCount();
+  for (var j = 1; j <= C; j++) {
+    if ($("m" + j + "_" + h) && $("m" + j + "_" + h).value !== "") return true;
+    if (s === STATIONS.STR && $("n" + j + "_" + h) && $("n" + j + "_" + h).value !== "") return true;
+    if (aOvr[h + 1][j - 1] !== null && aOvr[h + 1][j - 1] !== "") return true;
+  }
+  return hOvr[h] !== null && hOvr[h] !== "";
+}
+
+function valOf(id) { return $(id) ? String($(id).value || "").trim() : ""; }
+
+function updateCalculations() {
+  var s = curStn(), C = unitCount();
+  var D = { m: [[], [], [], [], []], n: [[], [], [], [], []], me: [[], [], [], [], []], ne: false, hasAnyHour: false };
+  var dtReasons = null;
+
+  if (s === STATIONS.STR) {
+    var mt = [0, 0, 0], nt = [0, 0, 0], lines = [];
+    for (var h = 0; h < H; h++) {
+      var m = [], n = [], p = [], tm = 0;
+      for (var j = 1; j <= 3; j++) {
+        var ne = $("n" + j + "_" + h), mj = num($("m" + j + "_" + h).value), nj = num(ne.value), sj = mj * SPM;
+        D.m[j - 1][h] = mj; D.n[j - 1][h] = nj; D.me[j - 1][h] = $("m" + j + "_" + h).value !== "";
+        if ($("m" + j + "_" + h).value !== "") D.hasAnyHour = true;
+        if (ne.value !== "") D.ne = true;
+        ne.classList.toggle("warn", nj > sj);
+        m.push(mj); n.push(nj); p.push(sj > 0 ? nj / sj * 100 : 0); tm += mj; mt[j - 1] += mj; nt[j - 1] += nj;
+      }
+      $("tt" + h).textContent = tm;
+      if (hourUsed(h)) lines.push(ORD[h] + " hr : *" + m.join(" / ") + " = " + tm + "*\nNG Str : " + n.map(function(x, i) { return x + "(" + pct(p[i]) + ")"; }).join(" / "));
+      else lines.push(ORD[h] + " hr :\nNG Str :");
+    }
+    var T = mt[0] + mt[1] + mt[2], NG = nt[0] + nt[1] + nt[2], TS = T * SPM, OK = TS - NG;
+    var CP = parseFloat($("cp").value); CP = CP > 0 ? CP : 0; var COST = NG * 6 * CP, AD = pCalc(D, 0), OS = sumHours(D);
+    var rItems = collectDowntimeReasons(D);
+    var rBlock = rItems.length ? "\n\nReason\n" + rItems.join("\n") : "\n\nReason";
+
+    reportText =
+      "*Station : " + s + "*\n" +
+      "*Date : " + dmy($("date").value) + "*\n" +
+      "*Shift : " + ($("shift").value || "-") + "*\n\n" +
+      "*Hourly production report*\nM/C : 01 / 02 / 03\n\n" +
+      lines.join("\n\n") +
+      "\n\n*M/C Total : " + mt.join(" / ") + "*\n*Total = " + T + " modules*" +
+      "\n\n*Total NG Str : " + nt.join(" / ") + " = " + NG + "*" +
+      "\n\n*Downtime (min) : " + AD.dm.slice(0, 3).map(fm).join(" / ") + "*\n*Overall Downtime : " + fm(OS) + " min (" + hrmin(OS) + ")*" + rBlock;
+
+    var R = function(l, v, c) { return "<tr><td>" + l + "</td><td" + (c ? ' class="' + c + '"' : "") + ">" + v + "</td></tr>"; };
+    $("sum").innerHTML = R("M/C Total", "01 = " + mt[0] + " &nbsp; 02 = " + mt[1] + " &nbsp; 03 = " + mt[2]) +
+      R("Total Modules", mt.join(" + ") + " = " + fmt(T)) +
+      R("Total Strings", fmt(T) + " &times; 12 = " + fmt(TS)) +
+      R("Total NG Strings", fmt(NG), "n") +
+      R("Total OK Strings", fmt(TS) + " &minus; " + fmt(NG) + " = " + fmt(OK), "o") +
+      R("Overall NG %", pct(TS > 0 ? NG / TS * 100 : 0), "n") +
+      R("Overall OK %", pct(TS > 0 ? OK / TS * 100 : 0), "o");
+    $("ngt").innerHTML = R("M/C-01", fmt(nt[0])) + R("M/C-02", fmt(nt[1])) + R("M/C-03", fmt(nt[2])) + R("TOTAL NG", fmt(NG), "n");
+    $("cn1").textContent = fmt(NG);
+    $("cost").textContent = "\u20b9 " + inr(COST);
+    $("cf").textContent = "NG Strings \u00d7 6 \u00d7 Cell Price = " + fmt(NG) + " \u00d7 6 \u00d7 " + f2(CP) + " = \u20b9" + inr(COST);
+
+  } else if (s === STATIONS.LAM) {
+    var lt = [0, 0, 0, 0, 0], lines = [];
+    for (var h = 0; h < H; h++) {
+      var vals = [], tm = 0;
+      for (var j = 1; j <= 5; j++) {
+        var raw = $("m" + j + "_" + h).value, mj = num(raw);
+        D.m[j - 1][h] = mj; D.me[j - 1][h] = raw !== "";
+        if (raw !== "") D.hasAnyHour = true;
+        vals.push(pad2(mj)); tm += mj; lt[j - 1] += mj;
+      }
+      $("tt" + h).textContent = tm;
+      lines.push((h === 1 ? "2nd hr:" : (ORD[h] + " hr :")) + vals.join("/") + "/=" + tm);
+    }
+    var T = sumA(lt);
+    for (var j = 0; j < 5; j++) $("lt" + j).textContent = lt[j];
+    $("gtot").textContent = T;
+
+    dtReasons = collectDowntimeReasons(D);
+    var rsnFull = mergeReasonLines(valOf("fReason"), dtReasons);
+    var unl = valOf("fUnload");
+    if (!unl) unl = "00no's";
+    else if (/^\d+$/.test(unl)) unl = pad2(parseInt(unl, 10)) + "no's";
+    var calcDt = fm(sumHours(D)) + " min";
+    var nextStop = valOf("fNextStop");
+
+    reportText =
+      "*Station : Laminator*\n" +
+      "Date :" + dmy($("date").value) + "\n" +
+      "Shift : " + ($("shift").value || "-") + "\n" +
+      " *Production* \n" +
+      " *Lam  : 1 / 2 / 3 / 4/ 5\n" +
+      lines.join("\n") + "\n" +
+      "Total  :" + T + "\n" +
+      "Reason : " + rsnFull + "\n" +
+      "Unloading module:" + unl + "\n" +
+      "Down time:" + calcDt + "\n" +
+      "Next stage stop :" + (nextStop ? " " + nextStop : "");
+
+  } else if (s === STATIONS.GL1) {
+    var lines = [], tot = 0;
+    for (var h = 0; h < H; h++) {
+      var raw = $("m1_" + h).value, has = hasVal(raw), v = num(raw);
+      D.m[0][h] = v; D.me[0][h] = has;
+      if (has) D.hasAnyHour = true;
+      tot += v;
+      lines.push((ORD[h] + " Hour\t" + (has ? raw : "")).trim());
+    }
+    $("gtot").textContent = D.hasAnyHour ? tot : "";
+
+    dtReasons = collectDowntimeReasons(D);
+    var dtField = valOf("fDowntime");
+    var rsnField = mergeReasonLines(valOf("fReason"), dtReasons);
+
+    reportText =
+      "PRODUCTION HOURLY REPORT\n\n" +
+      "Station: 1 \u2013 Glass Loading\n" +
+      "Date: " + dmy($("date").value) + "\n" +
+      "Shift: " + ($("shift").value || "-") + "\n\n" +
+      "Hourly Production Details\n\n" +
+      "Hour\tProduction Qty\n" +
+      lines.join("\n") + "\n\n" +
+      "* Total Output: " + (D.hasAnyHour ? tot : "") + "\n" +
+      "* Downtime: " + dtField + "\n" +
+      "* Reason for Downtime: " + rsnField;
+
+  } else if (s === STATIONS.GL2) {
+    var lines = [], tot = 0;
+    for (var h = 0; h < H; h++) {
+      var raw = $("m1_" + h).value, has = hasVal(raw), v = num(raw);
+      D.m[0][h] = v; D.me[0][h] = has;
+      if (has) D.hasAnyHour = true;
+      tot += v;
+      lines.push((ORD[h] + " hr :" + (has ? raw : "")));
+    }
+    $("gtot").textContent = D.hasAnyHour ? tot : "";
+
+    dtReasons = collectDowntimeReasons(D);
+    var rsnField = mergeReasonLines(valOf("fReason"), dtReasons);
+    var dtField = valOf("fDowntime");
+    var nsField = valOf("fNextStop");
+    var bufField = valOf("fBuffer");
+
+    reportText =
+      "**Station : 2nd Glass loading \n" +
+      "*Date :" + dmy($("date").value) + "*\n" +
+      "  *Shift :" + ($("shift").value || "-") + "\n" +
+      " *Production* \n" +
+      lines.join("\n") + "\n" +
+      "  Total :" + (D.hasAnyHour ? tot : "") + "\n" +
+      "Reason : " + rsnField + "\n" +
+      "Downtime :" + dtField + "\n" +
+      "Next stage stops: " + nsField + "\n" +
+      "Output Buffer:" + bufField;
+
+  } else if (s === STATIONS.VIS) {
+    var lines = [], tot = 0;
+    for (var h = 0; h < H; h++) {
+      var raw = $("m1_" + h).value, has = hasVal(raw), v = num(raw);
+      D.m[0][h] = v; D.me[0][h] = has;
+      if (has) D.hasAnyHour = true;
+      tot += v;
+      lines.push((ORD[h] + " hr : " + (has ? raw : "")).trim());
+    }
+    $("gtot").textContent = D.hasAnyHour ? tot : "";
+
+    dtReasons = collectDowntimeReasons(D);
+    var rsnField = mergeReasonLines(valOf("fReason"), dtReasons);
+    var dtField = valOf("fDowntime");
+    var nsField = valOf("fNextStop");
+    var brkField = valOf("fBreak");
+    var bufField = valOf("fBuffer");
+
+    reportText =
+      "*Station : 360\u2070 Visual    inspection* \n" +
+      "*Date : " + dmy($("date").value) + "*\n" +
+      " *Shift : " + ($("shift").value || "-") + "\n\n" +
+      "Hourly  : * Production\n\n" +
+      lines.join("\n") + "\n" +
+      "Total = " + (D.hasAnyHour ? tot : "") + "\n" +
+      "Reason :\n" + rsnField + "\n\n" +
+      "Dwntime: " + dtField + "\n" +
+      "Next stage stops: " + nsField + "\n" +
+      "Break: " + brkField + "\n" +
+      "Buffer: " + bufField;
+
+  } else if (s === STATIONS.TST) {
+    var lines = [], tot = 0;
+    for (var h = 0; h < H; h++) {
+      var raw = $("m1_" + h).value, has = hasVal(raw), v = num(raw);
+      D.m[0][h] = v; D.me[0][h] = has;
+      if (has) D.hasAnyHour = true;
+      tot += v;
+      lines.push((ORD[h] + " hr :" + (has ? raw : "")));
+    }
+    $("gtot").textContent = D.hasAnyHour ? tot : "";
+
+    dtReasons = collectDowntimeReasons(D);
+    var ppNo = valOf("fPpNo");
+    var fgTot = valOf("fFgTotal");
+    var rsnField = mergeReasonLines(valOf("fReason"), dtReasons);
+    var nsField = valOf("fNextStop");
+    var curField = valOf("fCuring");
+
+    reportText =
+      "*Station : Testing*\n" +
+      "_*Date : " + dmy($("date").value) + "*_\n" +
+      "*Shift : " + ($("shift").value || "-") + "*\n" +
+      "*PP.NO.  " + ppNo + "*\n" +
+      " *Hourly : production*\n" +
+      lines.join("\n") + "\n" +
+      "*Total = " + (D.hasAnyHour ? tot : "") + "*\n" +
+      "*FG total = " + fgTot + "*\n" +
+      "Reason t\n" + rsnField + "\n" +
+      "*Next stage stops : " + nsField + "*\n" +
+      "*Curing inside: " + curField + "*";
+
+  } else if (s === STATIONS.FRM) {
+    var m1t = 0, m2t = 0, lines = [];
+    for (var h = 0; h < H; h++) {
+      var r1 = $("m1_" + h).value, r2v = $("m2_" + h).value;
+      var h1 = hasVal(r1), h2 = hasVal(r2v);
+      var v1 = num(r1), v2 = num(r2v);
+      D.m[0][h] = v1; D.m[1][h] = v2;
+      D.me[0][h] = h1; D.me[1][h] = h2;
+      if (h1 || h2) D.hasAnyHour = true;
+      m1t += v1; m2t += v2;
+      lines.push((ORD[h] + " hr :" + (h1 ? r1 : "00") + "/ " + (h2 ? r2v : "00")));
+    }
+    var tot = m1t + m2t;
+    $("lt0").textContent = m1t;
+    $("lt1").textContent = m2t;
+    $("gtot").textContent = D.hasAnyHour ? tot : "";
+
+    dtReasons = collectDowntimeReasons(D);
+    var rsnField = mergeReasonLines(valOf("fReason"), dtReasons);
+    var dtField = valOf("fDowntime");
+    var nsField = valOf("fNextStop");
+
+    reportText =
+      "*Station: Auto framing*\n" +
+      "*Date     : " + dmy($("date").value) + "*\n" +
+      "*Shift   :  " + ($("shift").value || "-") + "*\n" +
+      "*Hourly production report*\n" +
+      "      M/C: 01 / 02\n" +
+      lines.join("\n") + "\n" +
+      "*Total* = " + (D.hasAnyHour ? tot : "") + "\n\n" +
+      "Reason :\n" + rsnField + "\n" +
+      "Downtime:   " + dtField + "\n" +
+      "Next stagestop: " + nsField;
+  }
+
+  $("rep").textContent = reportText;
+  LASTD = D;
+  downtime(D);
+  renderDashboard(D);
+}
+
+/* ==========================================================================
+   DOWNTIME ENGINE
+   ========================================================================== */
+function targets() {
+  var C = unitCount(), arr = [];
+  for (var j = 1; j <= C; j++) {
+    var v = parseFloat($("t" + j).value);
+    arr.push(v > 0 ? v : 0);
+  }
+  return arr;
+}
+
+function pCalc(D, idx) {
+  var C = unitCount(), TG = targets(), A = [], n = [], cy = [], pr = [], dm = [], ok = [];
+  var hrs = idx === 0 ? [0, 1, 2, 3, 4, 5, 6, 7] : [idx - 1], ovrAny = false;
+  for (var j = 0; j < C; j++) {
+    var sum = 0, cnt = 0;
+    hrs.forEach(function(h) { sum += D.m[j][h]; if (D.me[j][h]) cnt++; });
+    var o = aOvr[idx][j];
+    if (o !== null) { var v = parseFloat(o); sum = v >= 0 ? v : 0; cnt = Math.max(cnt, 1); ovrAny = true; }
+    A[j] = sum; n[j] = cnt; ok[j] = TG[j] > 0 && cnt > 0;
+    cy[j] = TG[j] > 0 ? 3600 / TG[j] : 0; pr[j] = cy[j] * A[j];
+    dm[j] = ok[j] ? (3600 * n[j] - pr[j]) / 60 : 0;
+  }
+  var no = hrs.filter(function(h) {
+    for (var j = 0; j < C; j++) if (D.me[j][h]) return true;
+    return false;
+  }).length;
+  if (ovrAny) no = Math.max(no, 1);
+  var oT = sumA(TG), oA = sumA(A), oc = oT > 0 ? 3600 / oT : 0, op = oc * oA, any = oT > 0 && no > 0;
+  return { TG: TG, A: A, n: n, cy: cy, pr: pr, dm: dm, ok: ok, oT: oT, oA: oA, no: no, oc: oc, op: op, any: any, odt: any ? (3600 * no - op) / 60 : 0 };
+}
+
+function hVal(D, h) {
+  var o = hOvr[h];
+  if (o !== null && o !== "") { var v = parseFloat(o); if (isFinite(v)) return v; }
+  var P = pCalc(D, h + 1);
+  return P.any ? r2(P.odt) : 0;
+}
+
+function sumHours(D) { var t = 0; for (var h = 0; h < H; h++) t += hVal(D, h); return r2(t); }
+
+function downtime(D) {
+  var C = unitCount(), idx = $("hr").selectedIndex, P = pCalc(D, idx), neg = false;
+  for (var j = 0; j < C; j++) {
+    var c = j + 1, ao = aOvr[idx][j], ai = $("a" + c), dE = $("dm" + c), ri = $("rs" + c);
+    ri.placeholder = (idx === 0 ? "Shift Reason (syncs to report)" : "Hour Reason (syncs to report)");
+    ri.value = (idx === 0 ? shiftRsn[j] : rsn[idx - 1][j]);
+    ai.value = (ao === null ? fm(P.A[j]) : (ao === "" && document.activeElement === ai ? "" : ao));
+    ai.classList.toggle("mov", ao !== null);
+    $("cy" + c).textContent = P.TG[j] > 0 ? f2(P.cy[j]) + " sec" : "\u2013";
+    $("pr" + c).textContent = P.TG[j] > 0 ? f2(P.pr[j]) + " sec" : "\u2013";
+    dE.textContent = P.ok[j] ? f2(P.dm[j]) + " min" : "\u2013";
+    dE.classList.toggle("w", P.ok[j] && P.dm[j] < 0);
+    if (P.ok[j] && P.dm[j] < 0) neg = true;
+  }
+  var oi = $("oDi"), S = sumHours(D);
+  $("oT").textContent = P.oT; $("oA").textContent = fm(P.oA);
+  $("oC").textContent = P.oT > 0 ? f2(P.oc) + " sec" : "\u2013"; $("oP").textContent = P.oT > 0 ? f2(P.op) + " sec" : "\u2013";
+  if (idx === 0) {
+    oi.readOnly = true; oi.value = fm(S); oi.classList.remove("mov", "warn");
+  } else {
+    var hv = hOvr[idx - 1]; oi.readOnly = false;
+    oi.value = hv !== null ? (hv === "" && document.activeElement === oi ? "" : hv) : (P.any ? fm(r2(P.odt)) : "");
+    oi.classList.toggle("mov", hv !== null);
+    var bad = hv === null && P.any && P.odt < 0; oi.classList.toggle("warn", bad); if (bad) neg = true;
+  }
+  $("ov").innerHTML = '<div class="big">' + fm(S) + ' min</div><div style="font-size:15px;font-weight:700">' + hrmin(S) + '</div>';
+  $("dtn").textContent = neg ? "Negative downtime means Actual production exceeded Target." : "Type a Reason in any row above (e.g., framing full or Buffer Full) and it automatically appears in the WhatsApp Report.";
+}
+
+/* ==========================================================================
+   TRENDING ANALYTICS DASHBOARD
+   ========================================================================== */
+function ymaxOf(arrs) {
+  var mx = 0;
+  arrs.forEach(function(a) { a.forEach(function(v) { if (v > mx) mx = v; }); });
+  return Math.max(4, Math.ceil(mx / 4) * 4);
+}
+function axes(W, H, L, R, T, B, ym) {
+  var s = "";
+  for (var k = 0; k <= 4; k++) {
+    var y = T + (H - T - B) * (1 - k / 4);
+    s += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/>' +
+         '<text class="ax" x="' + (L - 5) + '" y="' + (y + 3) + '" text-anchor="end">' + Math.round(ym * k / 4) + '</text>';
+  }
+  return s;
+}
+function leg(a) {
+  return '<div class="lg">' + a.map(function(x) { return '<span><i style="background:' + x.c + '"></i>' + x.n + '</span>'; }).join("") + '</div>';
+}
+function sec(t, b) { return '<div class="ds"><h3>' + t + '</h3>' + b + '</div>'; }
+function empty(t) { return '<div class="emp">' + (t || "No production data recorded yet") + '</div>'; }
+
+function lineChart(labels, series) {
+  var W = 400, H = 195, L = 36, R = 12, T = 14, B = 24, n = labels.length, ym = ymaxOf(series.map(function(s) { return s.v; }));
+  var X = function(i) { return L + i * (W - L - R) / (n - 1); }, Y = function(v) { return T + (H - T - B) * (1 - v / ym); };
+  var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' + axes(W, H, L, R, T, B, ym);
+  labels.forEach(function(t, i) { o += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle">' + t + '</text>'; });
+  series.forEach(function(s) {
+    o += '<polyline fill="none" stroke="' + s.c + '" stroke-width="2.2" stroke-linejoin="round" points="' + s.v.map(function(v, i) { return X(i).toFixed(1) + "," + Y(v).toFixed(1); }).join(" ") + '"/>';
+    s.v.forEach(function(v, i) { o += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="3.2" fill="' + s.c + '"><title>' + s.n + ' ' + labels[i] + ': ' + v + '</title></circle>'; });
+  });
+  return o + '</svg>';
+}
+
+function barChart(labels, vals, cols) {
+  var W = 400, H = 195, L = 36, R = 12, T = 18, B = 24, n = labels.length, ym = ymaxOf([vals]), slot = (W - L - R) / n, bw = Math.min(38, slot * 0.58);
+  var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' + axes(W, H, L, R, T, B, ym);
+  vals.forEach(function(v, i) {
+    var h = (H - T - B) * v / ym, x = L + i * slot + (slot - bw) / 2, y = H - B - h;
+    o += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="4" fill="' + (cols[i] || cols[0]) + '"/>' +
+         '<text class="vl" x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle">' + v + '</text>' +
+         '<text class="ax" x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle">' + labels[i] + '</text>';
+  });
+  return o + '</svg>';
+}
+
+function groupedBar(labels, tg, ac) {
+  var W = 400, H = 195, L = 36, R = 12, T = 18, B = 24, n = labels.length, ym = ymaxOf([tg, ac]), slot = (W - L - R) / n, bw = Math.min(24, slot * 0.32);
+  var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' + axes(W, H, L, R, T, B, ym);
+  labels.forEach(function(t, i) {
+    var cx = L + i * slot + slot / 2;
+    [[tg[i], cx - bw - 1.5, "#64748b", 0.55], [ac[i], cx + 1.5, COL[i % COL.length], 1]].forEach(function(b) {
+      var h = (H - T - B) * b[0] / ym, y = H - B - h;
+      o += '<rect x="' + b[1].toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + b[2] + '" opacity="' + b[3] + '"/>' +
+           '<text class="vl" x="' + (b[1] + bw / 2).toFixed(1) + '" y="' + (y - 3).toFixed(1) + '" text-anchor="middle">' + b[0] + '</text>';
+    });
+    o += '<text class="ax" x="' + cx.toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle">' + t + '</text>';
+  });
+  return o + '</svg>';
+}
+
+function renderDashboard(D) {
+  var s = curStn(), C = unitCount(), MN = unitNames(), lab = [];
+  for (var h = 1; h <= H; h++) lab.push("H" + h);
+
+  var mt = [], nt = [], ht = [];
+  for (var j = 0; j < C; j++) { mt[j] = sumA(D.m[j]); nt[j] = sumA(D.n[j]); }
+  for (var h = 0; h < H; h++) { var sum = 0; for (var j = 0; j < C; j++) sum += D.m[j][h]; ht.push(sum); }
+  var T = sumA(mt), tg = targets(), tg8 = tg.map(function(x) { return x * H; }), TT = sumA(tg8);
+  var ach = tg8.map(function(x, i) { return x > 0 ? mt[i] / x * 100 : 0; }), oach = TT > 0 ? T / TT * 100 : 0;
+  var AD = pCalc(D, 0), dm = AD.dm, odt = sumHours(D), anyDT = AD.any || hOvr.some(function(x) { return x !== null && x !== ""; });
+
+  var done = []; for (var h = 0; h < H; h++) if (ht[h] > 0) done.push(h);
+  var peakVal = Math.max.apply(null, ht);
+  var peakIdx = ht.indexOf(peakVal);
+  var avgHr = done.length ? (T / done.length) : 0;
+
+  $("dsub").textContent = s + " \u00b7 " + (dmy($("date").value) || "No date") + " \u00b7 Shift " + ($("shift").value || "\u2013");
+  var K = function(l, v, u, cls) {
+    return '<div class="kpi ' + (cls || "") + '"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="u">' + u + '</div></div>';
+  };
+
+  var o = '<div class="kpis">' +
+    K("TOTAL OUTPUT", fmt(T), s === STATIONS.GL1 ? "PRODUCTION QTY" : "MODULES", "") +
+    K("HOURLY AVERAGE", f2(avgHr), done.length + " ACTIVE HRS", "k-ok") +
+    K("PEAK HOUR", peakVal > 0 ? fmt(peakVal) : "0", peakVal > 0 ? "AT HOUR " + (peakIdx + 1) : "NO DATA", "k-warn") +
+    K("OVERALL DOWNTIME", fm(odt) + "m", TT > 0 ? "ACH: " + pct(oach) : hrmin(odt).toUpperCase(), "k-ng");
+
+  if (s === STATIONS.STR) {
+    var NG = sumA(nt), TS = T * SPM, onp = TS > 0 ? NG / TS * 100 : 0, CPv = parseFloat($("cp").value); CPv = CPv > 0 ? CPv : 0;
+    o += K("TOTAL NG STRINGS", fmt(NG), "STRINGS", "k-ng") +
+         K("OVERALL NG %", pct(onp), "OF TOTAL STRINGS", "") +
+         K("TARGET ACHIEVEMENT", pct(oach), fmt(T) + " / " + fmt(TT), "k-ok") +
+         K("NG CELL COST", "\u20b9" + inr(NG * 6 * CPv), "6 CELLS \u00d7 PRICE", "k-warn");
+  } else if (s === STATIONS.TST) {
+    o += K("PP.NO.", valOf("fPpNo") || "\u2013", "PRODUCTION ORDER", "") +
+         K("FG TOTAL", valOf("fFgTotal") || "\u2013", "FINISHED GOODS", "k-ok") +
+         K("CURING INSIDE", valOf("fCuring") || "\u2013", "CURING STATUS", "k-warn") +
+         K("NEXT STAGE STOP", valOf("fNextStop") || "\u2013", "STOPPAGE NOTE", "");
+  } else if (s === STATIONS.GL1) {
+    o += K("REPORT DOWNTIME", valOf("fDowntime") || "\u2013", "ENTERED NOTE", "k-warn") +
+         K("DOWNTIME REASON", valOf("fReason") || "\u2013", "PRIMARY CAUSE", "k-ng") +
+         K("ACTIVE HOURS", done.length + " / 8", "COMPLETED SLOTS", "k-ok") +
+         K("TARGET ACHIEVEMENT", TT > 0 ? pct(oach) : "\u2013", TT > 0 ? "VS TARGET" : "SET TARGET BELOW", "");
+  } else if (s === STATIONS.GL2) {
+    o += K("REPORT DOWNTIME", valOf("fDowntime") || "\u2013", "ENTERED NOTE", "k-warn") +
+         K("OUTPUT BUFFER", valOf("fBuffer") || "\u2013", "BUFFER STATUS", "k-ok") +
+         K("NEXT STAGE STOP", valOf("fNextStop") || "\u2013", "STOPPAGE NOTE", "") +
+         K("TARGET ACHIEVEMENT", TT > 0 ? pct(oach) : "\u2013", TT > 0 ? "VS TARGET" : "SET TARGET BELOW", "");
+  } else if (s === STATIONS.VIS) {
+    o += K("DOWNTIME", valOf("fDowntime") || "\u2013", "INSPECTION DT", "k-warn") +
+         K("BREAK", valOf("fBreak") || "\u2013", "SHIFT BREAK", "") +
+         K("BUFFER", valOf("fBuffer") || "\u2013", "BUFFER LEVEL", "k-ok") +
+         K("NEXT STAGE STOP", valOf("fNextStop") || "\u2013", "STOPPAGE NOTE", "");
+  } else if (s === STATIONS.LAM) {
+    o += K("UNLOADING MODULE", valOf("fUnload") || "00no's", "UNLOADED COUNT", "k-ok") +
+         K("TARGET ACHIEVEMENT", TT > 0 ? pct(oach) : "\u2013", TT > 0 ? "VS TARGET" : "SET TARGET BELOW", "") +
+         K("NEXT STAGE STOP", valOf("fNextStop") || "\u2013", "STOPPAGE NOTE", "k-warn") +
+         K("SHIFT REASON", valOf("fReason") || "\u2013", "PRIMARY REASON", "");
+  } else if (s === STATIONS.FRM) {
+    o += K("M/C: 01 OUTPUT", fmt(mt[0]), "FRAMING M/C 01", "") +
+         K("M/C: 02 OUTPUT", fmt(mt[1]), "FRAMING M/C 02", "k-ok") +
+         K("DOWNTIME", valOf("fDowntime") || "\u2013", "ENTERED NOTE", "k-warn") +
+         K("TARGET ACHIEVEMENT", TT > 0 ? pct(oach) : "\u2013", TT > 0 ? "VS TARGET" : "SET TARGET BELOW", "");
+  }
+  o += '</div>';
+
+  // Momentum Trend
+  var tr;
+  if (done.length < 2) {
+    tr = empty(done.length ? "Only one hour of production so far. Trend requires two active hours." : "No production data recorded yet.");
+  } else {
+    var a = done[done.length - 1], b = done[done.length - 2], ch = ht[a] - ht[b];
+    var cls = ch > 0 ? "up" : (ch < 0 ? "dn" : "");
+    var lbl = ch > 0 ? "UPWARD TREND (+" + ch + ")" : (ch < 0 ? "DOWNWARD TREND (" + ch + ")" : "STABLE TREND (0)");
+    tr = '<span class="trd-badge ' + cls + '">' + lbl + '</span>' +
+      '<div style="margin-top:8px;font-size:13px;line-height:1.7">Latest Hour (Hour ' + (a + 1) + ') : <b>' + ht[a] + '</b><br>' +
+      'Previous Hour (Hour ' + (b + 1) + ') : <b>' + ht[b] + '</b><br>' +
+      'Hour-over-Hour Delta : <b>' + (ch > 0 ? "+" : "") + ch + '</b></div>';
+  }
+  o += sec("CURRENT TREND", tr);
+
+  // Charts
+  var mser = MN.map(function(nm, i) { return { n: nm, c: COL[i % COL.length], v: D.m[i] }; });
+  o += sec("HOURLY PRODUCTION TREND", D.hasAnyHour ? leg(mser) + lineChart(lab, mser) : empty());
+  o += sec("TOTAL HOURLY SHIFT OUTPUT", D.hasAnyHour ? barChart(lab, ht, ["#22d3ee"]) : empty());
+
+  if (s === STATIONS.STR) {
+    var nser = MN.map(function(nm, i) { return { n: nm + " NG", c: COL[i % COL.length], v: D.n[i] }; });
+    o += sec("HOURLY NG STRING TREND", D.ne ? leg(nser) + lineChart(lab, nser) : empty("No NG data available"));
+  }
+
+  if (C > 1) {
+    o += sec("UNIT PRODUCTION COMPARISON", D.hasAnyHour ? barChart(MN, mt, COL) : empty());
+  }
+
+  if (s === STATIONS.STR) {
+    o += sec("M/C NG STRING COMPARISON", D.ne ? barChart(MN, nt, COL) : empty("No NG data available"));
+  }
+
+  o += sec("TARGET vs ACTUAL", (D.hasAnyHour || TT > 0)
+    ? leg([{ n: "Target (hourly target \u00d7 8)", c: "#64748b" }, { n: "Actual Output", c: "#22d3ee" }]) +
+      groupedBar(MN, tg8, mt) +
+      '<div class="ach">' + MN.map(function(m, i) { return '<span>' + m + ': <b>' + pct(ach[i]) + '</b></span>'; }).join("") +
+      '<span>TARGET ACHIEVEMENT: <b>' + pct(oach) + '</b></span></div>'
+    : empty());
+
+  var HBr = function(l, v, c, mx, okf) {
+    return '<div class="hb"><span>' + l + '</span><div class="pb"><i style="width:' + (okf ? Math.max(0, Math.min(100, v / mx * 100)) : 0).toFixed(1) + '%;background:' + c + '"></i></div><b>' + (okf ? fm(v) + " min" : "\u2013") + '</b></div>';
+  };
+  var dmax = Math.max.apply(null, [1, odt].concat(dm.slice(0, C)));
+  var g = anyDT
+    ? MN.map(function(nm, i) { return HBr(nm, dm[i], COL[i % COL.length], dmax, AD.ok[i]); }).join("") +
+      HBr("OVERALL", odt, "var(--ng)", dmax, true) +
+      '<div class="note">OVERALL = sum of the 8 hourly downtime values = ' + hrmin(odt) + '</div>'
+    : empty("Enter Target/hr in the DOWNTIME calculator to view calculated downtime bars.");
+  o += sec("CALCULATED DOWNTIME", g);
+
+  if (s === STATIONS.STR) {
+    var st = mt.map(function(x) { return x * SPM; }), NG = sumA(nt), TS = sumA(st), np = st.map(function(x, i) { return x > 0 ? nt[i] / x * 100 : 0; }), onp = TS > 0 ? NG / TS * 100 : 0;
+    o += sec("NG STRING SUMMARY", '<table class="dns"><thead><tr><th>Machine</th><th>Total NG</th><th>Total Strings</th><th>NG %</th></tr></thead><tbody>' +
+      MN.map(function(m, i) { return '<tr><td>' + m + '</td><td>' + fmt(nt[i]) + '</td><td>' + fmt(st[i]) + '</td><td>' + pct(np[i]) + '</td></tr>'; }).join("") +
+      '<tr class="t"><td>TOTAL</td><td>' + fmt(NG) + '</td><td>' + fmt(TS) + '</td><td>' + pct(onp) + '</td></tr></tbody></table>');
+  }
+
+  $("dbody").innerHTML = o;
+}
+
+/* ==========================================================================
+   SAMPLE DATA LOADER PER STATION
+   ========================================================================== */
+function sampleForStation(s) {
+  if (s === STATIONS.STR) {
+    return {
+      date: "01/12/2026", shift: "C", cellPrice: "",
+      hours: {
+        "1": { mc1: 24, ng1: 2, mc2: 22, ng2: 1, mc3: 25, ng3: 0 },
+        "2": { mc1: 26, ng1: 1, mc2: 24, ng2: 2, mc3: 24, ng3: 1 },
+        "3": { mc1: 25, ng1: 0, mc2: 25, ng2: 1, mc3: 26, ng3: 2 },
+        "4": { mc1: 24, ng1: 1, mc2: 23, ng2: 0, mc3: 25, ng3: 1 }
+      },
+      downtime: { hour: 0, mc1Target: 28, mc2Target: 28, mc3Target: 28, overrides: newOvr() }
+    };
+  }
+  if (s === STATIONS.LAM) {
+    return {
+      date: "01/12/2026", shift: "C",
+      fReason: "low input", fUnload: "00no's", fNextStop: "",
+      hours: {
+        "1": { mc1: 35, mc2: 7, mc3: 28, mc4: 28, mc5: 0 },
+        "2": { mc1: 35, mc2: 14, mc3: 35, mc4: 35, mc5: 0 },
+        "3": { mc1: 0, mc2: 0, mc3: 21, mc4: 28, mc5: 0 },
+        "4": { mc1: 21, mc2: 28, mc3: 35, mc4: 28, mc5: 0 },
+        "5": { mc1: 14, mc2: 35, mc3: 28, mc4: 35, mc5: 0 },
+        "6": { mc1: 0, mc2: 7, mc3: 14, mc4: 7, mc5: 0 },
+        "7": { mc1: 7, mc2: 0, mc3: 7, mc4: 21, mc5: 0 },
+        "8": { mc1: 0, mc2: 0, mc3: 28, mc4: 35, mc5: 0 }
+      },
+      downtime: { hour: 0, mc1Target: 35, mc2Target: 35, mc3Target: 35, mc4Target: 35, mc5Target: 0, overrides: newOvr() }
+    };
+  }
+  if (s === STATIONS.GL1) {
+    return {
+      date: "01/12/2026", shift: "C",
+      fDowntime: "26.8min", fReason: "Buffer Full",
+      hours: {
+        "1": { mc1: 82 }, "2": { mc1: 49 }, "3": { mc1: 53 }, "4": { mc1: 126 },
+        "5": { mc1: 119 }, "6": { mc1: 52 }, "7": { mc1: 35 }, "8": { mc1: 83 }
+      },
+      downtime: { hour: 0, mc1Target: 90, overrides: newOvr() }
+    };
+  }
+  if (s === STATIONS.GL2) {
+    return {
+      date: "01/12/2026", shift: "C",
+      fReason: "Auto strip machine vaccum issue OEM observation (low input)",
+      fDowntime: "50.minutes", fNextStop: "", fBuffer: ""
+    };
+  }
+  if (s === STATIONS.VIS) {
+    return {
+      date: "01/12/2026", shift: "C",
+      fReason: "*MES scanner sometime not scanning.\n* More modules cleaning issue\n* Jb rework modules unloading.\n* Manual fixed label\n* Barcode shift modules coming after checking unloading.\n* Low input",
+      fDowntime: "", fNextStop: "10 minutes", fBreak: "", fBuffer: ""
+    };
+  }
+  if (s === STATIONS.TST) {
+    return {
+      date: "01/11/2026", shift: "C",
+      fPpNo: "400000280", fFgTotal: "",
+      fReason: "* auto sorting system update 15min\n* MES scanner randomly not scanning\n* all module cleaning issue",
+      fNextStop: "", fCuring: ""
+    };
+  }
+  return {
+    date: "01/12/2026", shift: "C",
+    fReason: "* No input", fDowntime: "24 minute", fNextStop: "",
+    hours: {
+      "1": { mc1: 0, mc2: 85 }, "2": { mc1: 0, mc2: 120 }, "3": { mc1: 0, mc2: 120 }, "4": { mc1: 0, mc2: 120 },
+      "5": { mc1: 0, mc2: 100 }, "6": { mc1: 0, mc2: 120 }, "7": { mc1: 0, mc2: 70 }, "8": { mc1: 0, mc2: 0 }
+    },
+    downtime: { hour: 0, mc1Target: 0, mc2Target: 120, overrides: newOvr() }
+  };
+}
+
+$("sampleBtn").onclick = function() {
+  var s = curStn();
+  ask("Load sample data for " + s + "?", "LOAD SAMPLE", function() {
+    restoreCurrentShiftData(sampleForStation(s));
+    chg();
+    msg("Sample data loaded and auto-saved for " + s + ".");
+  });
+};
+
+/* ==========================================================================
+   PERSISTENCE PER STATION (LocalStorage + IndexedDB + Local File Sync)
+   ========================================================================== */
+function getCurrentShiftData() {
+  var s = curStn(), C = unitCount(), hours = {};
+  for (var h = 0; h < H; h++) {
+    var o = {};
+    for (var j = 1; j <= C; j++) {
+      o["mc" + j] = $( "m" + j + "_" + h ) ? cn($("m" + j + "_" + h).value) : "";
+      if (s === STATIONS.STR && $("n" + j + "_" + h)) o["ng" + j] = cn($("n" + j + "_" + h).value);
+    }
+    hours[String(h + 1)] = o;
+  }
+  var d = { hour: $("hr").selectedIndex, overrides: aOvr.map(function(r) { return r.slice(); }) };
+  for (var j = 1; j <= C; j++) { d["mc" + j + "Target"] = cn($("t" + j).value); d["mc" + j + "Actual"] = cn($("a" + j).value); }
+  var dh = {}; for (var h = 0; h < H; h++) dh[String(h + 1)] = { downtime: LASTD ? hVal(LASTD, h) : 0, manual: hOvr[h] !== null && hOvr[h] !== "" };
+  var rs = {}; for (var h = 0; h < H; h++) { var ro = {}; for (var j = 1; j <= C; j++) ro["mc" + j] = rsn[h][j - 1]; rs[String(h + 1)] = ro; }
+  var srs = {}; for (var j = 1; j <= C; j++) srs["mc" + j] = shiftRsn[j - 1];
+
+  var data = {
+    version: 6,
+    station: s,
+    date: dmy($("date").value),
+    shift: $("shift").value,
+    hours: hours,
+    downtimeHours: dh,
+    downtimeReasons: rs,
+    shiftDowntimeReasons: srs,
+    downtime: d,
+    savedAt: new Date().toISOString()
+  };
+  if (s === STATIONS.STR) data.cellPrice = cn($("cp").value);
+  ["fReason", "fUnload", "fNextStop", "fDowntime", "fBuffer", "fBreak", "fPpNo", "fFgTotal", "fCuring"].forEach(function(fid) {
+    if ($(fid)) data[fid] = $(fid).value;
+  });
+  return data;
+}
+
+function restoreCurrentShiftData(st) {
+  st = st && typeof st === "object" ? st : {};
+  var s = curStn(), C = unitCount(), off = (st.version >= 4) ? 0 : 1;
+  $("date").value = iso(cs(st.date));
+  var sh = cs(st.shift); $("shift").value = (sh === "A" || sh === "B" || sh === "C") ? sh : "";
+  if (s === STATIONS.STR) $("cp").value = cn(st.cellPrice);
+
+  ["fReason", "fUnload", "fNextStop", "fDowntime", "fBuffer", "fBreak", "fPpNo", "fFgTotal", "fCuring"].forEach(function(fid) {
+    if ($(fid)) $(fid).value = cs(st[fid]);
+  });
+
+  var hs = st.hours && typeof st.hours === "object" ? st.hours : {};
+  for (var h = 0; h < H; h++) {
+    var o = hs[String(h + 1)] && typeof hs[String(h + 1)] === "object" ? hs[String(h + 1)] : {};
+    for (var j = 1; j <= C; j++) {
+      if ($("m" + j + "_" + h)) $("m" + j + "_" + h).value = cn(o["mc" + j]);
+      if (s === STATIONS.STR && $("n" + j + "_" + h)) $("n" + j + "_" + h).value = cn(o["ng" + j]);
+    }
+  }
+
+  var d = st.downtime && typeof st.downtime === "object" ? st.downtime : {};
+  for (var j = 1; j <= C; j++) if ($("t" + j)) $("t" + j).value = cn(d["mc" + j + "Target"]);
+  var hi = parseInt(d.hour, 10) + off;
+  $("hr").selectedIndex = (hi >= 0 && hi <= H) ? hi : 0;
+
+  aOvr = newOvr(); hOvr = [null, null, null, null, null, null, null, null];
+  var dhs = st.downtimeHours && typeof st.downtimeHours === "object" ? st.downtimeHours : {};
+  for (var h = 0; h < H; h++) {
+    var q = dhs[String(h + 1)];
+    if (q && typeof q === "object" && q.manual === true && cn(q.downtime) !== "") hOvr[h] = String(cn(q.downtime));
+  }
+
+  rsn = newRsn(); var rss = st.downtimeReasons && typeof st.downtimeReasons === "object" ? st.downtimeReasons : {};
+  for (var h = 0; h < H; h++) {
+    var qr = rss[String(h + 1)];
+    if (qr && typeof qr === "object") for (var j = 1; j <= C; j++) rsn[h][j - 1] = cs(qr["mc" + j]).slice(0, 80);
+  }
+
+  shiftRsn = ["", "", "", "", ""]; var srss = st.shiftDowntimeReasons && typeof st.shiftDowntimeReasons === "object" ? st.shiftDowntimeReasons : {};
+  for (var j = 1; j <= C; j++) shiftRsn[j - 1] = cs(srss["mc" + j]).slice(0, 80);
+
+  if (Array.isArray(d.overrides)) {
+    for (var h = 0; h < d.overrides.length && h + off <= H; h++) {
+      if (Array.isArray(d.overrides[h])) {
+        for (var j = 0; j < C; j++) { var v = d.overrides[h][j]; aOvr[h + off][j] = (v === null || v === undefined) ? null : cn(v); }
+      }
+    }
+  }
+  prevShift = $("shift").value;
+}
+
+var localFileHandle = null;
+function safeJ(k, d) { try { var v = lsGet(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function buildFullBackupPayload() {
+  var allStations = {};
+  Object.keys(STATION_KEYS).forEach(function(sname) {
+    allStations[sname] = JSON.parse(lsGet(STATION_KEYS[sname]) || "null");
+  });
+  return {
+    app: "SolarAllStationsProductionReport",
+    exportedAt: new Date().toISOString(),
+    activeStation: curStn(),
+    stations: allStations,
+    savedShifts: readHist(),
+    extRecords: safeJ("shpv_extension_records_v1", []),
+    extTargets: safeJ("shpv_extension_targets_v1", null)
+  };
+}
+async function writeLinkedLocalFile() {
+  if (!localFileHandle) return false;
+  try {
+    var w = await localFileHandle.createWritable();
+    await w.write(JSON.stringify(buildFullBackupPayload(), null, 2));
+    await w.close();
+    return true;
+  } catch (e) { return false; }
+}
+function idbSave(payload) {
+  try {
+    var req = indexedDB.open("SolarAllStationsDB", 1);
+    req.onupgradeneeded = function(e) { e.target.result.createObjectStore("store"); };
+    req.onsuccess = function(e) {
+      var db = e.target.result, tx = db.transaction("store", "readwrite");
+      tx.objectStore("store").put(payload, "backup");
+    };
+  } catch (e) {}
+}
+function idbRestoreIfNeeded(cb) {
+  try {
+    var req = indexedDB.open("SolarAllStationsDB", 1);
+    req.onupgradeneeded = function(e) { e.target.result.createObjectStore("store"); };
+    req.onsuccess = function(e) {
+      var db = e.target.result, tx = db.transaction("store", "readonly");
+      var g = tx.objectStore("store").get("backup");
+      g.onsuccess = function() {
+        var b = g.result;
+        if (b && typeof b === "object") {
+          var restoredAny = false;
+          if (b.stations && typeof b.stations === "object") {
+            Object.keys(STATION_KEYS).forEach(function(sn) {
+              if (!lsGet(STATION_KEYS[sn]) && b.stations[sn]) {
+                lsSet(STATION_KEYS[sn], JSON.stringify(b.stations[sn]));
+                restoredAny = true;
+              }
+            });
+          }
+          if (Array.isArray(b.savedShifts) && b.savedShifts.length && !readHist().length) {
+            lsSet(HKEY, JSON.stringify(b.savedShifts));
+            restoredAny = true;
+          }
+          if (Array.isArray(b.extRecords) && b.extRecords.length && !lsGet("shpv_extension_records_v1")) { lsSet("shpv_extension_records_v1", JSON.stringify(b.extRecords)); restoredAny = true; }
+          if (b.extTargets && !lsGet("shpv_extension_targets_v1")) { lsSet("shpv_extension_targets_v1", JSON.stringify(b.extTargets)); restoredAny = true; }
+          if (cb) cb(restoredAny);
+        }
+      };
+    };
+  } catch (e) {}
+}
+var bkT = null;
+function runBackup() {
+  bkT = null;
+  idbSave(buildFullBackupPayload());
+  if (localFileHandle) {
+    writeLinkedLocalFile().then(function(fok) {
+      $("sst").textContent = (fok ? "Saved to File & Browser " : "Auto-saved ") + new Date().toLocaleTimeString();
+    });
+  }
+}
+function backupSoon() { if (bkT) clearTimeout(bkT); bkT = setTimeout(runBackup, 1500); }
+function saveCurrentShift() {
+  var cur = getCurrentShiftData();
+  var ok = lsSet(STATION_KEYS[curStn()], JSON.stringify(cur));
+  lsSet(KEY_ACTIVE_STN, curStn());
+  if (!localFileHandle) $("sst").textContent = ok ? "Auto-saved " + new Date().toLocaleTimeString() : "NOT saved";
+  $("warn").hidden = ok;
+  backupSoon();
+  if (window.SHPV_refresh) window.SHPV_refresh();
+}
+function chg() { dirty = true; updateCalculations(); saveCurrentShift(); }
+function loadStationData(sname) {
+  var raw = lsGet(STATION_KEYS[sname]);
+  if (!raw) return null;
+  try { var o = JSON.parse(raw); return (o && typeof o === "object" && !Array.isArray(o)) ? o : null; }
+  catch (e) { return null; }
+}
+
+/* ==========================================================================
+   MODAL, CLEAR, NEW SHIFT, STATION SWITCH & SAVED HISTORY
+   ========================================================================== */
+var onOk = null;
+function ask(msgText, label, cb) { $("mt").textContent = msgText; $("mo").textContent = label; onOk = cb; $("modal").hidden = false; $("mc").focus(); }
+function closeAsk() { $("modal").hidden = true; onOk = null; }
+$("mc").onclick = closeAsk;
+$("mo").onclick = function() { var cb = onOk; closeAsk(); if (cb) cb(); };
+$("modal").addEventListener("click", function(e) { if (e.target === $("modal")) closeAsk(); });
+document.addEventListener("keydown", function(e) { if (e.key === "Escape" && !$("modal").hidden) closeAsk(); });
+function msg(t) { $("msg").textContent = t; }
+
+function clearCurrentShift(confirmed, tag) {
+  if (confirmed !== true) return;
+  var cur = getCurrentShiftData();
+  var backedUp = false;
+  if (hasData(cur)) {
+    backedUp = archiveShift(cur, tag || "Cleared");
+  }
+  lsDel(STATION_KEYS[curStn()]);
+  dirty = false;
+  restoreCurrentShiftData({});
+  var t0 = new Date();
+  $("date").value = t0.getFullYear() + "-" + ("0" + (t0.getMonth() + 1)).slice(-2) + "-" + ("0" + t0.getDate()).slice(-2);
+  updateCalculations();
+  saveCurrentShift();
+  renderHist();
+  $("sst").textContent = "Blank report (ready)";
+  msg(backedUp
+    ? "Current " + curStn() + " data was saved to 'Saved Shifts' below before clearing! Click Load anytime to restore it."
+    : "Current " + curStn() + " report cleared.");
+}
+$("clr").onclick = function() {
+  ask("Clear the current " + curStn() + " shift report?\nYour entered data will be automatically saved to 'Saved Shifts' below so you can Load it back anytime.", "CLEAR & SAVE", function() {
+    clearCurrentShift(true, "Cleared");
+  });
+};
+$("ns").onclick = function() {
+  ask("Start a new blank shift for " + curStn() + "?\nYour current shift data will be automatically backed up to 'Saved Shifts' below.", "NEW SHIFT", function() {
+    clearCurrentShift(true, "Backup");
+  });
+};
+
+function readHist() {
+  try {
+    var a = JSON.parse(lsGet(HKEY) || "[]");
+    var leg = JSON.parse(lsGet(LEGACY_HKEY) || "[]");
+    var merged = Array.isArray(a) ? a.filter(function(x) { return x && typeof x === "object" && x.state; }) : [];
+    if (Array.isArray(leg)) {
+      leg.forEach(function(item) {
+        if (item && item.state && !merged.some(function(y) { return y.id === item.id; })) {
+          if (!item.state.station) item.state.station = STATIONS.STR;
+          merged.push(item);
+        }
+      });
+    }
+    return merged;
+  } catch (e) { return []; }
+}
+function label(x) {
+  var st = (x.state && x.state.station) ? x.state.station : STATIONS.STR;
+  var l = "[" + st + "] " + (x.date || "No date") + " - Shift " + (x.shift || "?");
+  if (x.tag) l += " (" + x.tag + ")";
+  if (x.savedAt) { try { l += " \u00b7 " + new Date(x.savedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch (e) {} }
+  return l;
+}
+function sig(st) { var c = JSON.parse(JSON.stringify(st)); delete c.savedAt; return JSON.stringify(c); }
+function hasData(st) {
+  var any = false;
+  Object.keys(st.hours || {}).forEach(function(k) { var o = st.hours[k]; Object.keys(o).forEach(function(f) { if (hasVal(o[f])) any = true; }); });
+  ["fReason", "fUnload", "fNextStop", "fDowntime", "fBuffer", "fBreak", "fPpNo", "fFgTotal", "fCuring"].forEach(function(fid) { if (hasVal(st[fid])) any = true; });
+  Object.keys(st.downtimeReasons || {}).forEach(function(k) { var ro = st.downtimeReasons[k]; Object.keys(ro).forEach(function(f) { if (hasVal(ro[f])) any = true; }); });
+  Object.keys(st.shiftDowntimeReasons || {}).forEach(function(f) { if (hasVal(st.shiftDowntimeReasons[f])) any = true; });
+  if (st.downtime) {
+    [1, 2, 3, 4, 5].forEach(function(j) { if (hasVal(st.downtime["mc" + j + "Target"])) any = true; });
+  }
+  return any;
+}
+function archiveShift(st, tag) {
+  var a = readHist();
+  if (a.some(function(y) { return y.date === st.date && y.shift === st.shift && (y.state.station || "") === st.station && sig(y.state) === sig(st); })) return true;
+  a.unshift({ id: Date.now() + "_" + Math.floor(Math.random() * 1e6), date: st.date, shift: st.shift, tag: tag || "", savedAt: new Date().toISOString(), state: st });
+  return lsSet(HKEY, JSON.stringify(a));
+}
+function onShift() {
+  var nv = $("shift").value, pv = prevShift;
+  if (nv === pv) { chg(); return; }
+  if (pv === "" || nv === "") { prevShift = nv; chg(); return; }
+  var st = getCurrentShiftData(); st.shift = pv;
+  var had = hasData(st);
+  if (had) archiveShift(st);
+  restoreCurrentShiftData({ date: $("date").value, shift: nv });
+  chg(); renderHist();
+  msg((had ? "Shift " + pv + " archived to Saved Shifts. " : "") + "Started blank Shift " + nv + ".");
+}
+function renderHist() { renderHistCore(); if (window.SHPV_refresh) window.SHPV_refresh(); }
+function loadSavedById(id) {
+  var x = readHist().filter(function(y) { return y.id === id; })[0]; if (!x) return false;
+  var cur = getCurrentShiftData();
+  if (hasData(cur) && sig(cur) !== sig(x.state)) archiveShift(cur, "Auto-backup");
+  $("stn").value = (x.state && STATION_KEYS[x.state.station]) ? x.state.station : STATIONS.STR;
+  buildStationUI(); restoreCurrentShiftData(x.state); chg(); renderHist();
+  msg("Loaded " + label(x) + " for editing. Click Save Shift to update it."); return true;
+}
+function deleteSavedById(id) {
+  var x = readHist().filter(function(y) { return y.id === id; })[0]; if (!x) return;
+  ask("Delete saved report " + label(x) + "? This cannot be undone.", "DELETE", function() {
+    lsSet(HKEY, JSON.stringify(readHist().filter(function(y) { return y.id !== id; })));
+    renderHist(); writeLinkedLocalFile(); idbSave(buildFullBackupPayload()); msg("Saved report deleted.");
+  });
+}
+function renderHistCore() {
+  var a = readHist(); $("hbox").hidden = !a.length;
+  $("hist").innerHTML = a.map(function(x) {
+    return '<tr><td class="l">' + esc(label(x)) + '</td><td><button type="button" class="btn sm" data-a="load" data-i="' + esc(x.id) + '">Load</button> <button type="button" class="btn r sm" data-a="del" data-i="' + esc(x.id) + '">Delete</button></td></tr>';
+  }).join("");
+}
+$("hist").addEventListener("click", function(e) {
+  var b = e.target.closest("button"); if (!b) return;
+  var a = readHist(), x = a.filter(function(y) { return y.id === b.dataset.i; })[0]; if (!x) return;
+  if (b.dataset.a === "load") {
+    ask("Load " + label(x) + "?", "LOAD", function() {
+      var cur = getCurrentShiftData();
+      if (hasData(cur) && sig(cur) !== sig(x.state)) archiveShift(cur, "Auto-backup");
+      var targetStn = (x.state && STATION_KEYS[x.state.station]) ? x.state.station : STATIONS.STR;
+      $("stn").value = targetStn;
+      buildStationUI();
+      restoreCurrentShiftData(x.state);
+      chg(); renderHist(); msg("Loaded " + label(x) + ".");
+    });
+  } else {
+    ask("Delete saved shift " + label(x) + "?", "DELETE", function() {
+      lsSet(HKEY, JSON.stringify(readHist().filter(function(y) { return y.id !== x.id; })));
+      renderHist(); writeLinkedLocalFile(); idbSave(buildFullBackupPayload()); msg("Saved shift deleted.");
+    });
+  }
+});
+$("sv").onclick = function() {
+  var st = getCurrentShiftData();
+  if (!st.date || !st.shift) { msg("Select Date and Shift before saving to Saved Shifts."); return; }
+  var entry = { id: Date.now() + "_" + Math.floor(Math.random() * 1e6), date: st.date, shift: st.shift, savedAt: st.savedAt, state: st };
+  var a = readHist(), dup = a.filter(function(y) { return y.date === st.date && y.shift === st.shift && (y.state.station || "") === st.station && !y.tag; })[0];
+  var doSave = function() {
+    a = readHist().filter(function(y) { return !(y.date === st.date && y.shift === st.shift && (y.state.station || "") === st.station && !y.tag); });
+    a.unshift(entry);
+    msg(lsSet(HKEY, JSON.stringify(a)) ? "Saved " + label(entry) + "." : "Could not save: storage blocked.");
+    renderHist(); writeLinkedLocalFile(); idbSave(buildFullBackupPayload());
+  };
+  if (dup) ask("A saved shift for " + label(entry) + " already exists. Replace it?", "REPLACE", doSave); else doSave();
+};
+
+function switchStationTo(nextStn) {
+  if (!STATION_KEYS[nextStn]) return;
+  $("stn").value = nextStn;
+  lsSet(KEY_ACTIVE_STN, nextStn);
+  buildStationUI();
+  var saved = loadStationData(nextStn);
+  if (saved) {
+    restoreCurrentShiftData(saved);
+  } else {
+    restoreCurrentShiftData({});
+    var t0 = new Date();
+    $("date").value = t0.getFullYear() + "-" + ("0" + (t0.getMonth() + 1)).slice(-2) + "-" + ("0" + t0.getDate()).slice(-2);
+  }
+  updateCalculations();
+  saveCurrentShift();
+  msg("Station: " + nextStn + " (all station data is saved independently).");
+}
+
+$("stn").addEventListener("change", function() { switchStationTo($("stn").value); });
+$("stnBar").addEventListener("click", function(e) {
+  var btn = e.target.closest(".spill");
+  if (!btn) return;
+  switchStationTo(btn.dataset.s);
+});
+
+/* ==========================================================================
+   WIRE DYNAMIC INPUTS & QUICK CHIPS
+   ========================================================================== */
+function wireDynamicInputs() {
+  var C = unitCount();
+  var dyn = [].slice.call(document.querySelectorAll("#inBody input, #dtBody input, #extraBody input, #extraBody textarea"));
+  dyn.forEach(function(el) {
+    if (/^(a|rs)\d$|^oDi$/.test(el.id)) return;
+    el.addEventListener("input", chg);
+    el.addEventListener("change", chg);
+  });
+  for (var j = 1; j <= C; j++) {
+    (function(idx) {
+      var hi = function() { return $("hr").selectedIndex; };
+      $("a" + idx).addEventListener("input", function() { aOvr[hi()][idx - 1] = this.value; chg(); });
+      $("a" + idx).addEventListener("blur", function() { if (this.value === "") { aOvr[hi()][idx - 1] = null; chg(); } });
+      $("rs" + idx).addEventListener("input", function() {
+        var i = $("hr").selectedIndex;
+        if (i === 0) shiftRsn[idx - 1] = this.value;
+        else rsn[i - 1][idx - 1] = this.value;
+        chg();
+      });
+    })(j);
+  }
+  $("oDi").addEventListener("input", function() { var i = $("hr").selectedIndex; if (i === 0) return; hOvr[i - 1] = this.value; chg(); });
+  $("oDi").addEventListener("blur", function() { var i = $("hr").selectedIndex; if (i > 0 && this.value === "") { hOvr[i - 1] = null; chg(); } });
+
+  var chipGroups = [].slice.call(document.querySelectorAll("#extraBody .chips"));
+  chipGroups.forEach(function(grp) {
+    grp.addEventListener("click", function(e) {
+      var ch = e.target.closest(".chip"); if (!ch) return;
+      var val = ch.dataset.v || "";
+      if (grp.dataset.target) {
+        $(grp.dataset.target).value = val;
+      } else if (grp.dataset.append) {
+        var ta = $(grp.dataset.append);
+        ta.value = ta.value.trim() ? (ta.value.trim() + "\n" + val) : val;
+      }
+      chg();
+    });
+  });
+}
+
+["date", "cp", "hr"].forEach(function(id) {
+  $(id).addEventListener("input", chg);
+  $(id).addEventListener("change", chg);
+});
+$("shift").addEventListener("change", onShift);
+
+function applyTheme(th) {
+  document.documentElement.setAttribute("data-theme", th);
+  $("thm").textContent = th === "dark" ? "Light Mode" : "Dark Mode";
+  lsSet(KEY_THEME, th);
+}
+$("thm").onclick = function() { applyTheme((document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"); };
+
+["pagehide", "beforeunload"].forEach(function(ev) { window.addEventListener(ev, function() { if (dirty) saveCurrentShift(); if (bkT) { clearTimeout(bkT); runBackup(); } }); });
+document.addEventListener("visibilitychange", function() { if (document.hidden && dirty) saveCurrentShift(); });
+
+/* ==========================================================================
+   EXCEL (.XLSX WITH CHARTS), PDF, JSON BACKUP, PRINT & COPY
+   ========================================================================== */
+function fileBase() {
+  var stClean = curStn().replace(/[^0-9A-Za-z]+/g, "_").replace(/^_|_$/g, "");
+  return stClean + "_Report_" + (dmy($("date").value).split("/").reverse().join("-") || "no-date") + "_Shift-" + ($("shift").value || "none");
+}
+function saveBlob(blob, name) {
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function() { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1000);
+}
+var CRCT = (function() { var t = [], n, k, c; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { var c = 0xFFFFFFFF, i; for (i = 0; i < b.length; i++) c = CRCT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files, mime) {
+  var enc = new TextEncoder(), parts = [], cd = [], off = 0, n = new Date(), dd = ((n.getFullYear() - 1980) << 9) | ((n.getMonth() + 1) << 5) | n.getDate(), tt = (n.getHours() << 11) | (n.getMinutes() << 5) | (n.getSeconds() >> 1);
+  files.forEach(function(f) {
+    var nm = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, tt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, tt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    parts.push(new Uint8Array(h.buffer), nm, data); cd.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + data.length;
+  });
+  var cs = 0; cd.forEach(function(x) { cs += x.length; });
+  var e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob(parts.concat(cd, [new Uint8Array(e.buffer)]), { type: mime });
+}
+function colL(i) { var s = ""; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function xe(t) { return String(t).replace(/[&<>"]/g, function(c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+var XL_STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.00&quot;%&quot;"/><numFmt numFmtId="165" formatCode="&quot;\u20b9&quot;#,##0.00"/></numFmts>' +
+ '<fonts count="4"><font><sz val="9"/><name val="Arial"/></font><font><b/><sz val="9"/><name val="Arial"/></font><font><b/><sz val="9"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="13"/><color rgb="FF0F2942"/><name val="Arial"/></font></fonts>' +
+ '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F2942"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE0F2FE"/></patternFill></fill></fills>' +
+ '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border></borders>' +
+ '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8">' +
+ '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+ '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+ '<xf numFmtId="2" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>' +
+ '<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>' +
+ '<xf numFmtId="2" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>' +
+ '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+ '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>' +
+ '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+
+function buildChartXml(type, title, catRef, seriesList) {
+  var tag = type === "line" ? "lineChart" : "barChart", extra = type === "line" ? '<c:grouping val="standard"/><c:varyColors val="0"/>' : '<c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>';
+  var serXml = seriesList.map(function(s, idx) {
+    var marker = type === "line" ? '<c:marker><c:symbol val="circle"/><c:size val="5"/></c:marker>' : '';
+    return '<c:ser><c:idx val="' + idx + '"/><c:order val="' + idx + '"/><c:tx><c:strRef><c:f>' + s.nameRef + '</c:f></c:strRef></c:tx>' +
+      '<c:spPr><a:solidFill><a:srgbClr val="' + s.color + '"/></a:solidFill>' + (type === "line" ? '<a:ln w="22000"><a:solidFill><a:srgbClr val="' + s.color + '"/></a:solidFill></a:ln>' : '') + '</c:spPr>' +
+      marker + '<c:cat><c:strRef><c:f>' + catRef + '</c:f></c:strRef></c:cat><c:val><c:numRef><c:f>' + s.valRef + '</c:f></c:numRef></c:val></c:ser>';
+  }).join("");
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr sz="1000" b="1"/><a:t>' + xe(title) + '</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>' +
+    '<c:' + tag + '>' + extra + serXml + '<c:dLbls><c:showLegendKey val="0"/><c:showVal val="' + (type === "bar" ? "1" : "0") + '"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/></c:dLbls><c:axId val="1111"/><c:axId val="2222"/></c:' + tag + '>' +
+    '<c:catAx><c:axId val="1111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="2222"/></c:catAx>' +
+    '<c:valAx><c:axId val="2222"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines/><c:crossAx val="1111"/></c:valAx>' +
+    '</c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/></c:chart></c:chartSpace>';
+}
+
+$("dx").onclick = function() {
+  try {
+    var D = LASTD, C = unitCount(), MN = unitNames(), OS = sumHours(D), HD = function(a) { return a.map(function(t) { return { v: t, s: 2 }; }); };
+    var R = [];
+    R.push([{ v: curStn().toUpperCase() + " — PRODUCTION REPORT", s: 6 }]);
+    R.push([{ v: "Station", s: 1 }, curStn(), { v: "Date", s: 1 }, dmy($("date").value), { v: "Shift", s: 1 }, $("shift").value || "-", { v: "Calc Downtime (min)", s: 1 }, { v: r2(OS), s: 3 }]);
+    R.push([]);
+    var hdr = ["Hour"].concat(MN);
+    if (C > 1) hdr.push("Hourly Total");
+    hdr.push("Calc DT (min)");
+    R.push(HD(hdr));
+
+    var mt = new Array(C).fill(0), ht = [];
+    for (var h = 0; h < H; h++) {
+      var sum = 0, row = [{ v: ORD[h] + " hr", s: 4 }];
+      for (var j = 0; j < C; j++) { row.push({ v: D.m[j][h], s: 7 }); mt[j] += D.m[j][h]; sum += D.m[j][h]; }
+      ht.push(sum);
+      if (C > 1) row.push({ v: sum, s: 4 });
+      row.push({ v: r2(hVal(D, h)), s: 3 });
+      R.push(row);
+    }
+    var totRow = [{ v: "TOTAL", s: 4 }];
+    for (var j = 0; j < C; j++) totRow.push({ v: mt[j], s: 4 });
+    if (C > 1) totRow.push({ v: sumA(mt), s: 4 });
+    totRow.push({ v: r2(OS), s: 5 });
+    R.push(totRow);
+
+    var widths = [14]; for (var j = 0; j < C; j++) widths.push(12); if (C > 1) widths.push(14); widths.push(15);
+    var totalColIdx = C > 1 ? (C + 1) : 1;
+    var charts = [
+      buildChartXml("line", "Hourly Production Trend", "Report!$A$5:$A$12", MN.map(function(nm, i) {
+        return { nameRef: "Report!$" + colL(i + 1) + "$4", valRef: "Report!$" + colL(i + 1) + "$5:$" + colL(i + 1) + "$12", color: COL[i % COL.length].replace("#", "") };
+      })),
+      buildChartXml("bar", "Hourly Output", "Report!$A$5:$A$12", [
+        { nameRef: "Report!$" + colL(totalColIdx) + "$4", valRef: "Report!$" + colL(totalColIdx) + "$5:$" + colL(totalColIdx) + "$12", color: "0284C7" }
+      ])
+    ];
+    var anchors = [{ fc: 0, fr: 15, tc: 3, tr: 29 }, { fc: 4, fr: 15, tc: 7, tr: 29 }];
+    var drawingXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      anchors.map(function(an, k) {
+        return '<xdr:twoCellAnchor><xdr:from><xdr:col>' + an.fc + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>' + an.fr + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>' +
+          '<xdr:to><xdr:col>' + an.tc + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>' + an.tr + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>' +
+          '<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="' + (k + 2) + '" name="Chart ' + (k + 1) + '"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">' +
+          '<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId' + (k + 1) + '"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>';
+      }).join("") + '</xdr:wsDr>';
+    var drawingRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      charts.map(function(_, k) { return '<Relationship Id="rId' + (k + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart' + (k + 1) + '.xml"/>'; }).join("") + '</Relationships>';
+    var ws = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>' +
+      widths.map(function(w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join("") + '</cols><sheetData>';
+    R.forEach(function(rw, ri) {
+      ws += '<row r="' + (ri + 1) + '">';
+      rw.forEach(function(c, ci) {
+        if (!c) return;
+        var o = (typeof c === "object") ? c : { v: c }, ref = colL(ci) + (ri + 1), st = o.s ? ' s="' + o.s + '"' : "";
+        if (typeof o.v === "number" && isFinite(o.v)) ws += '<c r="' + ref + '"' + st + '><v>' + o.v + '</v></c>';
+        else ws += '<c r="' + ref + '"' + st + ' t="inlineStr"><is><t xml:space="preserve">' + xe(o.v) + '</t></is></c>';
+      });
+      ws += '</row>';
+    });
+    ws += '</sheetData><pageMargins left="0.25" right="0.25" top="0.3" bottom="0.3" header="0.1" footer="0.1"/><pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="1"/><drawing r:id="rId1"/></worksheet>';
+
+    var files = [
+      { name: "[Content_Types].xml", text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' + charts.map(function(_, k) { return '<Override PartName="/xl/charts/chart' + (k + 1) + '.xml" ContentType="application/vnd.openxmlformats-drawingml.chart+xml"/>'; }).join("") + '</Types>' },
+      { name: "_rels/.rels", text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: "xl/workbook.xml", text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Report" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+      { name: "xl/_rels/workbook.xml.rels", text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: "xl/styles.xml", text: XL_STYLES },
+      { name: "xl/worksheets/sheet1.xml", text: ws },
+      { name: "xl/worksheets/_rels/sheet1.xml.rels", text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>' },
+      { name: "xl/drawings/drawing1.xml", text: drawingXml },
+      { name: "xl/drawings/_rels/drawing1.xml.rels", text: drawingRels }
+    ];
+    charts.forEach(function(cx, k) { files.push({ name: "xl/charts/chart" + (k + 1) + ".xml", text: cx }); });
+    saveBlob(zipStore(files, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), fileBase() + ".xlsx");
+    msg("Excel file (.xlsx) with charts downloaded.");
+  } catch (e) { msg("Could not create Excel file in this browser."); }
+};
+
+function b64bytes(u) { var b = atob(u.split(",")[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+function makeSinglePagePdf(p) {
+  var enc = new TextEncoder(), chunks = [], pos = 0, offs = [], put = function(x) { var b = typeof x === "string" ? enc.encode(x) : x; chunks.push(b); pos += b.length; };
+  var PW = 841.89, PH = 595.28, obj = function(id, body) { offs[id] = pos; put(id + " 0 obj\n" + body + "\nendobj\n"); };
+  put("%PDF-1.4\n"); obj(1, "<< /Type /Catalog /Pages 2 0 R >>"); obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  var cs = "q " + p.dw.toFixed(2) + " 0 0 " + p.dh.toFixed(2) + " " + p.x.toFixed(2) + " " + p.y.toFixed(2) + " cm /Im0 Do Q";
+  obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>");
+  obj(4, "<< /Length " + cs.length + " >>\nstream\n" + cs + "\nendstream");
+  offs[5] = pos; put("5 0 obj\n<< /Type /XObject /Subtype /Image /Width " + p.w + " /Height " + p.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + p.jpg.length + " >>\nstream\n"); put(p.jpg); put("\nendstream\nendobj\n");
+  var total = 6, xr = pos, x = "xref\n0 " + total + "\n0000000000 65535 f \n";
+  for (var k = 1; k < total; k++) x += ("0000000000" + offs[k]).slice(-10) + " 00000 n \n";
+  put(x + "trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xr + "\n%%EOF");
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+$("dp").onclick = function() {
+  msg("Preparing single-page PDF...");
+  var C = unitCount(), MN = unitNames(), D = LASTD, OS = sumHours(D);
+  var lab = []; for (var h = 1; h <= H; h++) lab.push("H" + h);
+  var mt = [], ht = [];
+  for (var j = 0; j < C; j++) mt[j] = sumA(D.m[j]);
+  for (var h = 0; h < H; h++) { var s = 0; for (var j = 0; j < C; j++) s += D.m[j][h]; ht.push(s); }
+  var T = sumA(mt);
+
+  var hrHead = "<tr><th>Hour</th>" + MN.map(function(m) { return "<th>" + m + "</th>"; }).join("") + "<th>Total</th><th>DT (m)</th></tr>";
+  var hrRows = "";
+  for (var h = 0; h < H; h++) {
+    hrRows += "<tr><td class='l'>" + ORD[h] + " hr</td>" + MN.map(function(_, j) { return "<td>" + D.m[j][h] + "</td>"; }).join("") + "<td class='b'>" + ht[h] + "</td><td>" + fm(hVal(D, h)) + "</td></tr>";
+  }
+  hrRows += "<tr class='tot'><td class='l'>TOTAL</td>" + mt.map(function(v) { return "<td>" + v + "</td>"; }).join("") + "<td>" + T + "</td><td>" + fm(OS) + "</td></tr>";
+
+  var mser = MN.map(function(nm, i) { return { n: nm, c: COL[i % COL.length], v: D.m[i] }; });
+  var c1 = lineChart(lab, mser), c2 = barChart(lab, ht, ["#0284c7"]);
+
+  var pdfHtml = '<div xmlns="http://www.w3.org/1999/xhtml" class="sheet">' +
+    '<div class="hdr"><div><h1>SOLAR PRODUCTION REPORT &mdash; ' + esc(curStn().toUpperCase()) + '</h1><div class="sub">Station: <b>' + esc(curStn()) + '</b> &nbsp;|&nbsp; Date: <b>' + (dmy($("date").value) || "-") + '</b> &nbsp;|&nbsp; Shift: <b>' + ($("shift").value || "-") + '</b></div></div>' +
+    '<div class="kstrip"><div class="kp"><span>TOTAL OUTPUT</span><b>' + fmt(T) + '</b></div><div class="kp"><span>CALC DOWNTIME</span><b>' + fm(OS) + ' min</b></div></div></div>' +
+    '<div class="mid"><div class="sec"><h2>HOURLY PRODUCTION LOG</h2><table><thead>' + hrHead + '</thead><tbody>' + hrRows + '</tbody></table></div>' +
+    '<div class="sec"><h2>WHATSAPP REPORT SNAPSHOT</h2><pre class="wa">' + esc(reportText) + '</pre></div></div>' +
+    '<div class="charts"><div class="ch"><h3>HOURLY TREND</h3>' + leg(mser) + c1 + '</div>' +
+    '<div class="ch"><h3>TOTAL HOURLY SHIFT OUTPUT</h3>' + c2 + '</div></div></div>';
+
+  var pdfCss = '*{box-sizing:border-box;margin:0;padding:0}body{background:#fff;color:#0f172a;font:10px/1.3 Arial,sans-serif}.sheet{width:1240px;padding:14px 16px;background:#fff}' +
+    '.hdr{background:#0f2942;color:#fff;padding:10px 14px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}' +
+    '.hdr h1{font-size:16px}.hdr .sub{font-size:11px;opacity:.9;margin-top:2px}.kstrip{display:flex;gap:10px}.kp{background:rgba(255,255,255,.15);padding:5px 10px;border-radius:5px;text-align:right}.kp span{display:block;font-size:8.5px}.kp b{font-size:14px}' +
+    '.mid{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-bottom:10px}.sec{border:1px solid #cbd5e1;border-radius:5px;overflow:hidden}.sec h2{background:#e0f2fe;color:#0f2942;font-size:10px;padding:5px 8px;border-bottom:1px solid #cbd5e1}' +
+    'table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:center}th{background:#f1f5f9;font-weight:700}td.l{text-align:left;font-weight:700;background:#f8fafc}tr.tot td{background:#e0f2fe;font-weight:700}.b{font-weight:700}' +
+    '.wa{font:700 9px/1.3 "Courier New",monospace;padding:8px 10px;white-space:pre-wrap;color:#0f172a}.charts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ch{border:1px solid #cbd5e1;border-radius:5px;padding:8px}.ch h3{font-size:10px;color:#0f2942;margin-bottom:4px}.ch svg{width:100%;height:165px;display:block}' +
+    '.ax{fill:#64748b;font-size:10px}.vl{fill:#0f172a;font-size:10px;font-weight:700}.gl{stroke:#e2e8f0;stroke-width:1}.lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:9px;color:#475569;margin-bottom:3px}.lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px}';
+
+  var W = 1240, fail = function() { msg("Could not create PDF directly. Use Print -> Save as PDF."); };
+  var f = document.createElement("iframe"); f.style.cssText = "position:fixed;left:-9999px;top:0;width:" + W + "px;height:10px;border:0;visibility:hidden";
+  f.onload = function() {
+    try {
+      var d = f.contentDocument, H2 = Math.ceil(d.querySelector(".sheet").offsetHeight), xh = new XMLSerializer().serializeToString(d.querySelector(".sheet")); document.body.removeChild(f);
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H2 + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H2 + '"><div xmlns="http://www.w3.org/1999/xhtml" style="width:' + W + 'px;background:#fff"><style><![CDATA[' + pdfCss + ']]></style>' + xh + '</div></foreignObject></svg>';
+      var img = new Image();
+      img.onload = function() {
+        try {
+          var sc = Math.min(2, Math.sqrt(12e6 / (W * H2))), cv = document.createElement("canvas"); cv.width = Math.round(W * sc); cv.height = Math.round(H2 * sc);
+          var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+          var PW = 841.89, PH = 595.28, M = 18, scale = Math.min((PW - 2 * M) / W, (PH - 2 * M) / H2), dw = W * scale, dh = H2 * scale;
+          saveBlob(makeSinglePagePdf({ jpg: b64bytes(cv.toDataURL("image/jpeg", 0.94)), w: cv.width, h: cv.height, dw: dw, dh: dh, x: (PW - dw) / 2, y: (PH - dh) / 2 }), fileBase() + ".pdf");
+          msg("Single-page PDF with graphs downloaded.");
+        } catch (e) { fail(); }
+      };
+      img.onerror = fail; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    } catch (e) { fail(); }
+  };
+  f.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + pdfCss + '</style></head><body>' + pdfHtml + '</body></html>';
+  document.body.appendChild(f);
+};
+
+$("linkf").onclick = async function() {
+  if (!window.showSaveFilePicker) { msg("Direct auto-sync file link is supported in Chrome/Edge Desktop. Use 'Save Backup (.json)' on mobile."); return; }
+  try {
+    localFileHandle = await window.showSaveFilePicker({ suggestedName: "Solar_All_Stations_Backup.json", types: [{ description: "JSON Backup File", accept: { "application/json": [".json"] } }] });
+    if (await writeLinkedLocalFile()) { $("linkf").textContent = "Linked: " + localFileHandle.name; msg("Linked to '" + localFileHandle.name + "'. Every edit auto-saves directly to disk!"); }
+  } catch (e) {}
+};
+$("expj").onclick = function() {
+  saveBlob(new Blob([JSON.stringify(buildFullBackupPayload(), null, 2)], { type: "application/json" }), "Solar_All_Stations_Backup_" + (dmy($("date").value).split("/").reverse().join("-") || "data") + ".json");
+  msg("Full backup JSON across all stations downloaded.");
+};
+$("impj").onclick = function() { $("impf").click(); };
+$("impf").onchange = function(e) {
+  var file = e.target.files && e.target.files[0]; if (!file) return;
+  var rd = new FileReader();
+  rd.onload = function() {
+    try {
+      var obj = JSON.parse(rd.result);
+      if (obj.stations && typeof obj.stations === "object") {
+        Object.keys(STATION_KEYS).forEach(function(sn) {
+          if (obj.stations[sn]) lsSet(STATION_KEYS[sn], JSON.stringify(obj.stations[sn]));
+        });
+      }
+      if (obj.stringerShift) lsSet(STATION_KEYS[STATIONS.STR], JSON.stringify(obj.stringerShift));
+      if (obj.laminatorShift) lsSet(STATION_KEYS[STATIONS.LAM], JSON.stringify(obj.laminatorShift));
+      if (Array.isArray(obj.savedShifts)) {
+        var existing = readHist();
+        obj.savedShifts.forEach(function(item) { if (item && item.state && !existing.some(function(y) { return y.id === item.id; })) existing.push(item); });
+        lsSet(HKEY, JSON.stringify(existing));
+      }
+      if (window.SHPV_importExt) window.SHPV_importExt(obj);
+      var curSaved = loadStationData(curStn());
+      if (curSaved) restoreCurrentShiftData(curSaved);
+      updateCalculations(); renderHist(); idbSave(buildFullBackupPayload());
+      msg("Backup JSON restored successfully!");
+    } catch (err) { msg("Invalid backup JSON file."); }
+    $("impf").value = "";
+  };
+  rd.readAsText(file);
+};
+$("prn").onclick = function() { window.print(); };
+$("dl").onclick = function() { saveBlob(new Blob(["<!DOCTYPE html>\n" + document.documentElement.outerHTML], { type: "text/html" }), "solar_production_report.html"); };
+$("copy").onclick = function() {
+  var ct = (curStn() === STATIONS.STR)
+    ? reportText.replace(/\n\n\*Total NG Str : [^\n]*/, "").replace(/\n\n\*Downtime \(min\) : [^\n]*\n\*Overall Downtime : [^\n]*/, "")
+    : reportText;
+  var b = $("copy"), done = function() { b.textContent = "Copied"; setTimeout(function() { b.textContent = "Copy Report"; }, 1200); };
+  var fb = function() { var t = document.createElement("textarea"); t.value = ct; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(t); };
+  try { navigator.clipboard.writeText(ct).then(done, fb); } catch (e) { fb(); }
+};
+
+/* ==========================================================================
+   INITIALIZATION
+   ========================================================================== */
+(function init() {
+  applyTheme(lsGet(KEY_THEME) || "dark");
+  var probe = lsSet("solar_probe", "1"); lsDel("solar_probe"); $("warn").hidden = probe;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
+  var savedStn = lsGet(KEY_ACTIVE_STN);
+  $("stn").value = STATION_KEYS[savedStn] ? savedStn : STATIONS.STR;
+  buildStationUI();
+
+  var st0 = loadStationData(curStn());
+  if (st0) {
+    restoreCurrentShiftData(st0);
+    $("sst").textContent = "Restored saved report";
+  } else {
+    restoreCurrentShiftData({});
+    var t0 = new Date();
+    $("date").value = t0.getFullYear() + "-" + ("0" + (t0.getMonth() + 1)).slice(-2) + "-" + ("0" + t0.getDate()).slice(-2);
+  }
+  updateCalculations();
+  renderHist();
+
+  idbRestoreIfNeeded(function(restoredAny) {
+    if (restoredAny) {
+      var st1 = loadStationData(curStn());
+      if (st1) restoreCurrentShiftData(st1);
+      updateCalculations();
+      renderHist();
+      $("sst").textContent = "Restored from IndexedDB backup";
+    }
+  });
+})();
+
+/* ==========================================================================
+   SHPV PRODUCTION CONTROL CENTER v2 — unified 10-station module
+   Replaces the old extension block. Original storage keys are preserved:
+   native stations (current shift + Saved Shifts) and shpv_extension_* keys.
+   ========================================================================== */
+(function(){
+"use strict";
+var XKEY="shpv_extension_records_v1", TKEY="shpv_extension_targets_v1", LASTKEY="shpv_v2_last_station";
+var ST=[
+ {sid:"gl1",label:"1st Glass Loading",key:"1 – Glass Loading",native:true,tkey:"1st GL Loading"},
+ {sid:"str",label:"Stringer & Bussing",key:"Stringer & Bussing",native:true,tkey:"ATW Bussing"},
+ {sid:"gl2",label:"2nd Glass Loading",key:"2nd Glass loading",native:true,tkey:"2nd GL Loading"},
+ {sid:"vis",label:"360° Visual Inspection",key:"360° Visual inspection",native:true,tkey:"360° Visual inspection"},
+ {sid:"pre",label:"Pre EL",key:"Pre EL",native:false,tkey:"Pre EL"},
+ {sid:"lam",label:"Laminator",key:"Laminator",native:true,tkey:"Laminator"},
+ {sid:"frm",label:"Framing / Auto Framing",key:"Auto framing",native:true,tkey:"Framing"},
+ {sid:"tst",label:"Testing",key:"Testing",native:true,tkey:"Testing"},
+ {sid:"fel",label:"Final EL",key:"Final EL",native:false,tkey:"Final EL"},
+ {sid:"fg",label:"FG Credit",key:"FG CREDIT",native:false,tkey:"FG"}
+];
+var BYKEY={},BYSID={};ST.forEach(function(s){BYKEY[s.key]=s;BYSID[s.sid]=s;});
+var UNITS={"Stringer & Bussing":["M/C-01","M/C-02","M/C-03"],"Laminator":["Lam 1","Lam 2","Lam 3","Lam 4","Lam 5"],"Auto framing":["M/C-01","M/C-02"]};
+var DEFECTS=["Crack","Dry","RMA","Bussing","Matrix Shift","SSG","Cell Short","Foreign Particle","Finger Interruption","Dead Cell","No Ribbon","Power Fail"];
+var $x=function(id){return document.getElementById(id);};
+var view="dash",page="overview",curKey=null,editId=null,detailSid=null,allTouched=false,lastDS={date:"",shift:""};
+
+/* ---------- small helpers ---------- */
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function rd(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast("Storage error – data NOT saved",true);return false;}}
+function N(v){if(v===""||v===null||v===undefined)return null;var n=parseFloat(v);return isFinite(n)?n:null;}
+function S(a){return a.reduce(function(s,v){return s+(v||0);},0);}
+function f0(n){return (Number(n)||0).toLocaleString("en-IN");}
+function f2(n){return String(+(Number(n)||0).toFixed(2));}
+function D(d){var m=String(d||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+"/"+m[2]+"/"+m[1]:(d||"");}
+function E(t){return esc(t===null||t===undefined?"":t);}
+function show(v){return v===null||v===undefined||v===""?"-":v;}
+function rid(){return "r"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);}
+var toastT=null;
+function toast(t,bad){var e=$x("toast");if(!e)return;e.textContent=t;e.className="toast"+(bad?" bad":"");e.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){e.hidden=true;},2600);}
+function setHtml(el,h){if(el._h!==h){el._h=h;el.innerHTML=h;}}
+function copyText(t,okMsg){
+  function fb(){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand("copy");}catch(e){}a.remove();toast(ok?(okMsg||"WhatsApp report copied"):"Copy failed – long-press the text to copy manually",!ok);}
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(function(){toast(okMsg||"WhatsApp report copied");},fb);else fb();
+}
+
+/* ---------- stored extension records (Pre EL / Final EL / FG Credit) ---------- */
+function extRecords(){
+  var a=rd(XKEY,[]);if(!Array.isArray(a))a=[];
+  var need=a.some(function(r){return r&&!r.id;});
+  if(need){
+    try{if(!localStorage.getItem(XKEY+"_premigration_backup"))localStorage.setItem(XKEY+"_premigration_backup",localStorage.getItem(XKEY)||"[]");}catch(e){}
+    a.forEach(function(r){if(r&&!r.id)r.id=rid();});wr(XKEY,a);
+  }
+  return a.filter(function(r){return r&&typeof r==="object";});
+}
+function targets(){
+  var t=rd(TKEY,{});if(!t||typeof t!=="object")t={};
+  ST.forEach(function(s){var z=t[s.tkey];if(!z||typeof z!=="object")z=t[s.tkey]={};
+    if(z.total===undefined)z.total=1624;if(z.hours===undefined)z.hours=8;if(z.hourlyEnabled===undefined)z.hourlyEnabled=false;if(z.hourlyTarget===undefined)z.hourlyTarget=0;});
+  return t;
+}
+function tvals(s,t,shifts){var z=t[s.tkey],h=Math.max(1,+z.hours||8),one=+z.hourlyTarget||0,en=!!z.hourlyEnabled,per=en?one*8:(+z.total||0);
+  return {enabled:en,hourly:en?one:per/h,shift:per,total:per*shifts};}
+
+/* ---------- normalisation: every stored report becomes one common shape ---------- */
+function normNative(st){
+  if(!st||typeof st!=="object")return null;
+  var key=st.station||"Stringer & Bussing",s=BYKEY[key];if(!s||!s.native)return null;
+  var units=UNITS[key]||[s.label],C=units.length,hs=st.hours||{},hourly=[],per=[],ngs=[],any=false;
+  for(var h=0;h<8;h++){var o=hs[String(h+1)]||{},vals=[],tot=0,has=false,ng=[];
+    for(var j=1;j<=C;j++){var v=N(o["mc"+j]);vals.push(v);if(v!==null){tot+=v;has=true;}if(key==="Stringer & Bussing")ng.push(N(o["ng"+j]));}
+    hourly.push(has?tot:null);per.push(vals);ngs.push(ng);if(has)any=true;}
+  var calc=0,dh=st.downtimeHours||{};for(var q=1;q<=8;q++){var e=dh[String(q)];if(e&&isFinite(parseFloat(e.downtime)))calc+=parseFloat(e.downtime);}
+  var dTxt=String(st.fDowntime||"").trim(),dManual=N(dTxt),dmin=(dTxt&&dManual!==null)?dManual:Math.round(calc*100)/100;
+  if(dTxt&&dManual===null){var mm=dTxt.match(/(\d+(\.\d+)?)/);dmin=mm?parseFloat(mm[1]):0;}
+  var lines=[],fr=String(st.fReason||"").trim();if(fr)lines.push(fr);
+  var rs=st.downtimeReasons||{};for(var a=1;a<=8;a++){var ro=rs[String(a)]||{};for(var u=1;u<=C;u++){var tx=String(ro["mc"+u]||"").trim();if(tx)lines.push(ORD[a-1]+" hr - "+units[u-1]+": "+tx);}}
+  var sr=st.shiftDowntimeReasons||{};for(var b=1;b<=C;b++){var t2=String(sr["mc"+b]||"").trim();if(t2)lines.push("Shift - "+units[b-1]+": "+t2);}
+  var ex=[];[["fUnload","Unloading module"],["fNextStop","Next stage stop"],["fBuffer","Output Buffer"],["fBreak","Break"],["fCuring","Curing inside"],["fFgTotal","FG total"]].forEach(function(p){var v=String(st[p[0]]||"").trim();if(v)ex.push([p[1],v]);});
+  var n={sid:s.sid,key:key,label:s.label,date:iso(st.date||""),shift:st.shift||"",pp:String(st.fPpNo||"").trim(),units:units,per:per,hourly:hourly,
+    total:any?S(hourly):null,ok:null,okTot:null,ngTot:null,ngPer:null,downMin:dmin||0,downText:dTxt||(calc>0?f2(calc)+" min":""),reason:lines.join("\n"),extras:ex,defects:null,major:"",fg:null,savedAt:st.savedAt||"",str:null};
+  if(key==="Stringer & Bussing"){var nt=[0,0,0],mt=[0,0,0];for(var h2=0;h2<8;h2++)for(var j2=0;j2<3;j2++){nt[j2]+=ngs[h2][j2]||0;mt[j2]+=per[h2][j2]||0;}
+    var T=S(mt),strs=T*12,NG=S(nt);n.ngs=ngs;n.str={per:nt,total:NG,strings:strs,ok:strs-NG,ngPct:strs?NG/strs*100:0,mt:mt};}
+  else if(C>1)n.mt=units.map(function(_,j3){var t3=0;per.forEach(function(r){t3+=r[j3]||0;});return t3;});
+  return n;
+}
+function normExt(r){
+  var s=BYKEY[r.station];if(!s||s.native)return null;
+  var n={sid:s.sid,key:s.key,label:s.label,date:r.date||"",shift:r.shift||"",pp:String(r.pp||"").trim(),units:[s.label],per:null,hourly:[],total:null,ok:null,okTot:null,ngTot:null,ngPer:null,
+    downMin:0,downText:String(r.downtime===undefined||r.downtime===null?"":r.downtime).trim(),reason:String(r.reason||"").trim(),extras:[],defects:null,major:String(r.majorDefect||"").trim(),fg:null,savedAt:r.updatedAt||"",id:r.id};
+  var m=n.downText.match(/(\d+(\.\d+)?)/);n.downMin=m?parseFloat(m[1]):0;
+  if(s.key==="FG CREDIT"){var g={a:N(r.aGrade),a2:N(r.a2),a3:N(r.a3),c:N(r.cGrade),r:N(r.rGrade),rt:N(r.retest),fgTotal:N(r.fgTotal)};g.total=N(r.total);if(g.total===null)g.total=S([g.a,g.a2,g.a3,g.c,g.r,g.rt]);
+    n.fg=g;n.hourly=[null,null,null,null,null,null,null,null];n.total=g.total;return n;}
+  var hr=Array.isArray(r.hourly)?r.hourly:[],any=false;for(var i=0;i<8;i++){var v=N(hr[i]);n.hourly.push(v);if(v!==null)any=true;}
+  n.total=any?S(n.hourly):null;
+  if(s.key==="Pre EL"){var ok=Array.isArray(r.ok)?r.ok:[],okA=[],ngA=[],oks=0,ngs=0,okAny=false;
+    for(var k=0;k<8;k++){var o=N(ok[k]);okA.push(o);if(o!==null){okAny=true;oks+=o;}var hv=n.hourly[k];ngA.push(hv!==null&&o!==null?Math.max(0,hv-o):null);if(ngA[k]!==null)ngs+=ngA[k];}
+    n.ok=okA;n.ngPer=ngA;n.okTot=okAny?oks:null;n.ngTot=okAny?ngs:null;
+    var df={},dAny=false;DEFECTS.forEach(function(d){var q=N(r.defects&&r.defects[d]);if(q!==null){df[d]=q;dAny=true;}});
+    if(r.defects)Object.keys(r.defects).forEach(function(d){if(DEFECTS.indexOf(d)<0){var q=N(r.defects[d]);if(q!==null){df[d]=q;dAny=true;}}});
+    n.defects=dAny?df:null;
+    if(!n.major&&dAny){var mx=0;Object.keys(df).forEach(function(d){if(df[d]>mx)mx=df[d];});if(mx>0)n.major=Object.keys(df).filter(function(d){return df[d]===mx;}).join(", ");}}
+  if(String(r.nextStops||"").trim())n.extras.push(["Next stage stops",String(r.nextStops).trim()]);
+  if(String(r.fgDetails||"").trim())n.extras.push(["FG Credit Details",String(r.fgDetails).trim()]);
+  return n;
+}
+function hasContent(n){return n.total!==null||(n.fg&&true)||n.reason||n.downText||n.extras.length>0;}
+
+/* All reports that count for dashboard / exports / All-Stations (backup-tagged copies are excluded). */
+function reports(){
+  var out=[],seen={};
+  function add(n,src,id,tag){if(!n||!hasContent(n))return;var k=[n.date,n.shift,n.key,n.pp].join("|");if(src!=="x"&&seen[k])return;if(src!=="x")seen[k]=1;n.src=src;n.id=id;n.tag=tag||"";out.push(n);}
+  Object.keys(STATION_KEYS).forEach(function(k){var st=loadStationData(k);if(st){st.station=st.station||k;add(normNative(st),"c","cur:"+k);}});
+  readHist().filter(function(x){return !x.tag&&x.state;}).sort(function(a,b){return String(b.savedAt||"").localeCompare(String(a.savedAt||""));}).forEach(function(x){add(normNative(x.state),"h",x.id);});
+  extRecords().forEach(function(r){add(normExt(r),"x",r.id);});
+  return out;
+}
+function savedFor(key){
+  var out=[];
+  if(BYKEY[key].native){readHist().forEach(function(x){if(x.state&&(x.state.station||"Stringer & Bussing")===key){var n=normNative(x.state);if(n){n.src="h";n.id=x.id;n.tag=x.tag||"";n.savedAt=x.savedAt||n.savedAt;out.push(n);}}});}
+  else extRecords().forEach(function(r){if(r.station===key){var n=normExt(r);if(n){n.src="x";n.id=r.id;n.tag="";out.push(n);}}});
+  return out.sort(function(a,b){return (b.date+String(b.savedAt)).localeCompare(a.date+String(a.savedAt));});
+}
+
+/* ---------- COMMON WHATSAPP REPORT GENERATOR (all 10 stations) ---------- */
+function dtShow(n){var t=n.downText;if(t){return /^\d+(\.\d+)?$/.test(t)?t+" min":t;}return n.downMin>0?f2(n.downMin)+" min":"";}
+function waRec(n,o){
+  o=o||{};var L=[];
+  if(o.head){L.push("*Station : "+n.label+"*","*Date : "+D(n.date)+"*","*Shift : "+(n.shift||"-")+"*");}
+  else if(o.showDS){L.push("Date : "+D(n.date)+" | Shift : "+(n.shift||"-"));}
+  if(n.pp)L.push("*PP No : "+n.pp+"*");
+  if(n.fg){var g=n.fg;
+    L.push("A Grade : "+show(g.a),"A2 Grade : "+show(g.a2),"A3 Grade (Non Safety) : "+show(g.a3),"C Grade (Safety) : "+show(g.c),"R Grade Modules : "+show(g.r),"Retest Modules : "+show(g.rt),"*Total Modules : "+g.total+"*","*FG Total Modules : "+show(g.fgTotal)+"*");
+    return L.join("\n");}
+  L.push("","*Hourly Production*");
+  var multi=n.per&&n.units.length>1;
+  if(multi)L.push("M/C : "+n.units.join(" / "));
+  for(var h=0;h<8;h++){
+    if(multi){L.push(ORD[h]+" hr : "+n.per[h].map(show).join(" / ")+(n.hourly[h]!==null?" = "+n.hourly[h]:""));
+      if(n.ngs){var ng=n.ngs[h];if(ng.some(function(v){return v!==null;}))L.push("   NG Str : "+ng.map(show).join(" / "));}}
+    else if(n.ok)L.push(ORD[h]+" hr : "+show(n.hourly[h])+" | OK : "+show(n.ok[h])+" | NG : "+show(n.ngPer[h]));
+    else L.push(ORD[h]+" hr : "+show(n.hourly[h]));
+  }
+  L.push("","*Total Production : "+show(n.total)+"*");
+  if(multi&&n.mt)L.push("M/C Total : "+n.mt.join(" / "));
+  if(n.ok){L.push("*Total OK : "+show(n.okTot)+"*","*Total NG : "+show(n.ngTot)+"*"+(n.okTot!==null&&n.total?" ("+(n.ngTot/(n.total||1)*100).toFixed(2)+"%)":""));}
+  if(n.str){L.push("*Total NG Strings : "+n.str.per.join(" / ")+" = "+n.str.total+"*","*Total OK Strings : "+n.str.ok+"* | NG "+n.str.ngPct.toFixed(2)+"%");}
+  if(n.defects){L.push("","*Defect-wise Rejection*");Object.keys(n.defects).forEach(function(d){L.push(d+" : "+n.defects[d]);});}
+  if(n.key==="Pre EL"&&n.major)L.push("*Major Defect : "+n.major+"*");
+  L.push("","*Downtime : "+(dtShow(n)||"-")+"*");
+  L.push(n.reason.indexOf("\n")>=0?"Reason :\n"+n.reason:"Reason : "+(n.reason||"-"));
+  n.extras.forEach(function(p){L.push(p[0]+" : "+p[1]);});
+  return L.join("\n");
+}
+function waAll(date,shift){
+  var rs=reports(),L=["*SHPV – ALL STATIONS PRODUCTION REPORT*","","Date: "+(date?D(date):"All dates"),"Shift: "+(shift||"All shifts")],fg=0,fgAny=false;
+  ST.forEach(function(s,i){
+    var list=rs.filter(function(r){return r.key===s.key&&(!date||r.date===date)&&(!shift||r.shift===shift);});
+    L.push("","*"+(i+1)+". "+s.label+"*");
+    if(!list.length){L.push("No Report Entered");return;}
+    list.forEach(function(n,j){if(j)L.push("- - - - - - - -");L.push(waRec(n,{showDS:!date||!shift}));if(n.fg&&n.fg.fgTotal!==null){fg+=n.fg.fgTotal;fgAny=true;}});
+  });
+  if(fgAny)L.push("","*FINAL PLANT OUTPUT (FG Credit) : "+fg+" modules*");
+  return L.join("\n");
+}
+
+/* ---------- dashboard maths ---------- */
+function fvals(){return {date:$x("xfDate").value,shift:$x("xfShift").value,station:$x("xfStation").value,pp:$x("xfPP").value.trim().toLowerCase()};}
+function scopeReports(){var f=fvals();return reports().filter(function(r){return(!f.date||r.date===f.date)&&(!f.shift||r.shift===f.shift)&&(!f.station||r.key===f.station)&&(!f.pp||r.pp.toLowerCase().indexOf(f.pp)>=0);});}
+function summary(rs){
+  var t=targets(),combos={};rs.forEach(function(r){combos[r.date+"|"+r.shift]=1;});var shifts=Math.max(1,Object.keys(combos).length);
+  var rows=ST.map(function(s){
+    var list=rs.filter(function(r){return r.key===s.key;}),actual=S(list.map(function(r){return r.fg?(r.fg.fgTotal||0):(r.total||0);})),dt=S(list.map(function(r){return r.downMin;})),
+        tv=tvals(s,t,shifts),gap=tv.total-actual,ach=tv.total?actual/tv.total*100:0,
+        status=!list.length?"No Entry":actual===0?"Stopped":actual>=tv.total?"Target Achieved":"Below Target";
+    return {s:s,list:list,actual:actual,dt:dt,tv:tv,gap:gap,ach:ach,status:status};});
+  return {rows:rows,shifts:shifts};
+}
+function latestDate(){var m="";reports().forEach(function(r){if(r.date>m)m=r.date;});return m;}
+
+/* ---------- saved-report cards (shown below every entry form) ---------- */
+function cardHtml(n,canAct){
+  var rows="",head="<tr><th></th>"+ORD.map(function(o){return "<th>"+o+"</th>";}).join("")+"<th>Total</th></tr>";
+  if(n.fg){var g=n.fg;rows="<tr><th>A</th><th>A2</th><th>A3</th><th>C</th><th>R</th><th>Retest</th><th>Total</th><th>FG Total</th></tr><tr><td>"+show(g.a)+"</td><td>"+show(g.a2)+"</td><td>"+show(g.a3)+"</td><td>"+show(g.c)+"</td><td>"+show(g.r)+"</td><td>"+show(g.rt)+"</td><td><b>"+g.total+"</b></td><td><b>"+show(g.fgTotal)+"</b></td></tr>";head="";}
+  else{
+    if(n.per&&n.units.length>1)n.units.forEach(function(u,j){rows+="<tr><td class=\"l\">"+E(u)+"</td>"+n.per.map(function(r){return "<td>"+show(r[j])+"</td>";}).join("")+"<td><b>"+show(n.mt?n.mt[j]:"")+"</b></td></tr>";});
+    rows+="<tr><td class=\"l\"><b>"+(n.units.length>1?"Hourly Total":"Production")+"</b></td>"+n.hourly.map(function(v){return "<td>"+show(v)+"</td>";}).join("")+"<td><b>"+show(n.total)+"</b></td></tr>";
+    if(n.ok){rows+="<tr><td class=\"l\">OK</td>"+n.ok.map(function(v){return "<td>"+show(v)+"</td>";}).join("")+"<td><b>"+show(n.okTot)+"</b></td></tr><tr><td class=\"l\">NG</td>"+n.ngPer.map(function(v){return "<td>"+show(v)+"</td>";}).join("")+"<td><b>"+show(n.ngTot)+"</b></td></tr>";}
+    if(n.ngs){rows+="<tr><td class=\"l\">NG Str</td>"+n.ngs.map(function(a){return "<td>"+(a.some(function(v){return v!==null;})?a.map(show).join("/"):"-")+"</td>";}).join("")+"<td><b>"+n.str.total+"</b></td></tr>";}
+  }
+  var det="";
+  if(!n.fg){det+="<div><b>Downtime:</b> "+E(dtShow(n)||"-")+"</div><div class=\"rcw\"><b>Reason:</b> "+(n.reason?E(n.reason).replace(/\n/g,"<br>"):"-")+"</div>";}
+  if(n.str)det+="<div><b>NG Strings:</b> "+n.str.total+" ("+n.str.ngPct.toFixed(2)+"%) | <b>OK Strings:</b> "+n.str.ok+"</div>";
+  if(n.ok)det+="<div><b>NG %:</b> "+(n.total?(n.ngTot/n.total*100).toFixed(2)+"%":"-")+(n.major?" | <b>Major defect:</b> "+E(n.major):"")+"</div>";
+  if(n.defects)det+="<div class=\"rcw\"><b>Defect-wise:</b> "+Object.keys(n.defects).map(function(d){return E(d)+" "+n.defects[d];}).join(", ")+"</div>";
+  n.extras.forEach(function(p){det+="<div class=\"rcw\"><b>"+E(p[0])+":</b> "+E(p[1]).replace(/\n/g,"<br>")+"</div>";});
+  return "<div class=\"rc\"><div class=\"rch\"><b>"+E(n.label)+"</b><span>"+D(n.date)+" · Shift "+E(n.shift||"-")+(n.pp?" · PP "+E(n.pp):"")+"</span>"+(n.tag?"<span class=\"tg\">"+E(n.tag)+" copy</span>":"")+"</div>"+
+   "<div class=\"tw\"><table class=\"rct\">"+head+rows+"</table></div><div class=\"rcd\">"+det+"</div>"+
+   (canAct?"<div class=\"act\"><button type=\"button\" class=\"btn pri sm\" data-act=\"edit\" data-src=\""+n.src+"\" data-id=\""+E(n.id)+"\">Edit Report</button><button type=\"button\" class=\"btn r sm\" data-act=\"del\" data-src=\""+n.src+"\" data-id=\""+E(n.id)+"\">Delete Report</button><button type=\"button\" class=\"btn ok sm\" data-act=\"copy\" data-src=\""+n.src+"\" data-id=\""+E(n.id)+"\">Copy WhatsApp Report</button></div>":"")+"</div>";
+}
+function savedFiltered(){
+  var d=$x("sfDate").value,sh=$x("sfShift").value,pp=$x("sfPP").value.trim().toLowerCase();
+  return savedFor(curKey).filter(function(n){return(!d||n.date===d)&&(!sh||n.shift===sh)&&(!pp||n.pp.toLowerCase().indexOf(pp)>=0);});
+}
+function renderSaved(){
+  if(view!=="prod"||!curKey)return;
+  var all=savedFor(curKey),list=savedFiltered();
+  $x("savedTitle").textContent="Submitted Reports – "+BYKEY[curKey].label;
+  $x("savedCount").textContent=list.length+" of "+all.length+" shown";
+  setHtml($x("savedList"),list.length?list.map(function(n){return cardHtml(n,true);}).join(""):"<div class=\"emp\">"+(all.length?"No saved report matches the filters.":"No report submitted yet for this station. "+(BYKEY[curKey].native?"Use <b>Save Shift</b> above to submit.":"Use <b>Save Report</b> above to submit."))+"</div>");
+}
+function findN(src,id){return savedFor(curKey).filter(function(n){return n.id===id&&n.src===src;})[0];}
+
+/* ---------- extension entry forms (Pre EL, Final EL, FG Credit) ---------- */
+function ordLbl(i){return ORD[i]+" Hour";}
+function blankRec(key){return {station:key,date:lastDS.date||today(),shift:lastDS.shift||"",pp:"",hourly:[],ok:[],defects:{},downtime:"",reason:"",majorDefect:"",nextStops:"",fgDetails:""};}
+function iv(id,v,attrs){return "<input id=\""+id+"\" "+(attrs||"")+" value=\""+E(v)+"\">";}
+function formHtml(key,r){
+  var isPre=key==="Pre EL",isFG=key==="FG CREDIT",s=BYKEY[key],editing=!!editId;
+  var h="<div class=\"box\"><div class=\"bh\"><div><h1>"+E(s.label)+" Production Report</h1><small>"+(isFG?"Grade-wise FG credit":"8-hour hourly production")+" · saved reports appear below</small></div><span class=\"pill\">"+(editing?"Editing saved report":"New report")+"</span></div><div class=\"bd\">";
+  h+="<div class=\"pgrid3\"><label class=\"flbl\">Date<input id=\"xr_date\" type=\"date\" value=\""+E(r.date)+"\"></label><label class=\"flbl\">Shift<select id=\"xr_shift\"><option value=\"\">Select</option>"+["A","B","C"].map(function(x){return "<option"+(r.shift===x?" selected":"")+">"+x+"</option>";}).join("")+"</select></label><label class=\"flbl\">PP Number"+iv("xr_pp",r.pp,"placeholder=\"PP number\"")+"</label></div>";
+  if(isFG){
+    var f=[["A Grade","aGrade"],["A2 Grade","a2"],["A3 Grade (Non Safety)","a3"],["C Grade (Safety)","cGrade"],["R Grade Modules","rGrade"],["Retest Modules","retest"]];
+    h+="<h3 class=\"ds\">Grade-wise Modules</h3><div class=\"pgrid3\">"+f.map(function(p){return "<label class=\"flbl\">"+p[0]+iv("fg_"+p[1],r[p[1]]===undefined?"":r[p[1]],"type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\" placeholder=\"0\"")+"</label>";}).join("")+"</div>";
+    h+="<p style=\"margin-top:10px\"><b>Total Modules:</b> <span id=\"fg_total\" class=\"big2\">0</span></p><div class=\"pgrid3\"><label class=\"flbl\">FG Total Modules (final plant output)"+iv("fg_fgTotal",r.fgTotal===undefined?"":r.fgTotal,"type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\" placeholder=\"Enter FG total\"")+"</label></div>";
+  }else{
+    h+="<h3 class=\"ds\">Hourly Production</h3><div class=\"tw\"><table><thead><tr><th>Hour</th><th>Production</th>"+(isPre?"<th>OK</th><th>NG</th>":"")+"</tr></thead><tbody>";
+    for(var i=0;i<8;i++){h+="<tr><td class=\"l\">"+ordLbl(i)+"</td><td>"+iv("xr_h"+i,(r.hourly||[])[i],"type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\"")+"</td>"+(isPre?"<td>"+iv("xr_ok"+i,(r.ok||[])[i],"type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\"")+"</td><td class=\"a\" id=\"xr_ng"+i+"\">-</td>":"")+"</tr>";}
+    h+="</tbody><tfoot><tr class=\"t\"><td class=\"l\">TOTAL</td><td id=\"xr_tot\">-</td>"+(isPre?"<td id=\"xr_oktot\">-</td><td id=\"xr_ngtot\">-</td>":"")+"</tr></tfoot></table></div>";
+    if(isPre){h+="<h3 class=\"ds\">Defect-wise Rejection</h3><div class=\"pgrid3\">"+DEFECTS.map(function(d,i){return "<label class=\"flbl\">"+d+iv("xr_df"+i,r.defects&&r.defects[d],"type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\"")+"</label>";}).join("")+"</div>";}
+    h+="<div class=\"pgrid\" style=\"margin-top:10px\"><label class=\"flbl\">Downtime (minutes)"+iv("xr_dt",r.downtime,"placeholder=\"e.g. 56\"")+"</label><label class=\"flbl\">"+(isPre?"Reason / Downtime reason":"Reason for low / downtime")+iv("xr_reason",r.reason)+"</label>";
+    if(isPre)h+="<label class=\"flbl\">Major Defect (auto if blank)"+iv("xr_major",r.majorDefect,"placeholder=\"e.g. Crack, SSG\"")+"</label>";
+    else h+="<label class=\"flbl\">Next Stage Stops"+iv("xr_next",r.nextStops)+"</label><label class=\"flbl pfull\">FG Credit Details<textarea id=\"xr_fgd\">"+E(r.fgDetails)+"</textarea></label>";
+    h+="</div>";
+  }
+  h+="<div class=\"act\"><button type=\"button\" class=\"btn pri\" data-act=\"xsave\">"+(editing?"Update Report":"Save Report")+"</button><button type=\"button\" class=\"btn sec\" data-act=\"xcopy\">Copy WhatsApp Report</button><button type=\"button\" class=\"btn\" data-act=\"xnew\">New Report</button><button type=\"button\" class=\"btn sec\" data-act=\"xxlsx\">Download Excel</button><button type=\"button\" class=\"btn sec\" data-act=\"xpdf\">Download PDF</button></div><div class=\"note\">Blank cells stay blank (never converted to zero). Editing a saved report updates that same report – no duplicate is created.</div></div></div>";
+  return h;
+}
+function renderForm(key,rec){
+  var r=rec||blankRec(key);editId=rec?rec.id:null;
+  $x("extEditor").innerHTML=formHtml(key,r);formTotals();
+}
+function formTotals(){
+  if(!curKey)return;
+  if(curKey==="FG CREDIT"){var t=0;["aGrade","a2","a3","cGrade","rGrade","retest"].forEach(function(k){t+=N($x("fg_"+k)&&$x("fg_"+k).value)||0;});var e=$x("fg_total");if(e)e.textContent=t;return;}
+  var pre=curKey==="Pre EL",th=null,tok=null,tng=null,okAny=false;
+  for(var i=0;i<8;i++){var h=N($x("xr_h"+i).value);if(h!==null)th=(th||0)+h;
+    if(pre){var o=N($x("xr_ok"+i).value),ng=(h!==null&&o!==null)?Math.max(0,h-o):null;$x("xr_ng"+i).textContent=ng===null?"-":ng;if(o!==null){okAny=true;tok=(tok||0)+o;}if(ng!==null)tng=(tng||0)+ng;}}
+  $x("xr_tot").textContent=th===null?"-":th;if(pre){$x("xr_oktot").textContent=okAny?tok:"-";$x("xr_ngtot").textContent=okAny?(tng||0):"-";}
+}
+function readForm(){
+  var key=curKey,r={id:editId||rid(),station:key,date:$x("xr_date").value,shift:$x("xr_shift").value,pp:$x("xr_pp").value.trim()};
+  if(key==="FG CREDIT"){["aGrade","a2","a3","cGrade","rGrade","retest","fgTotal"].forEach(function(k){var v=$x("fg_"+k).value;r[k]=v===""?"":Number(v);});
+    r.total=S(["aGrade","a2","a3","cGrade","rGrade","retest"].map(function(k){return Number(r[k])||0;}));return r;}
+  r.hourly=[];r.ok=[];for(var i=0;i<8;i++){r.hourly.push($x("xr_h"+i).value);r.ok.push(key==="Pre EL"?$x("xr_ok"+i).value:"");}
+  r.defects={};if(key==="Pre EL")DEFECTS.forEach(function(d,i){r.defects[d]=$x("xr_df"+i).value;});
+  r.downtime=$x("xr_dt").value.trim();r.reason=$x("xr_reason").value.trim();r.majorDefect=$x("xr_major")?$x("xr_major").value.trim():"";
+  r.nextStops=$x("xr_next")?$x("xr_next").value.trim():"";r.fgDetails=$x("xr_fgd")?$x("xr_fgd").value.trim():"";return r;
+}
+function saveExt(){
+  var r=readForm(),n=normExt(r);
+  if(!r.date||!r.shift){toast("Select Date and Shift first",true);return;}
+  if(r.station==="FG CREDIT"&&!r.pp){toast("PP Number is required for FG Credit",true);return;}
+  if(!hasContent(n)){toast("Enter at least one value before saving",true);return;}
+  var a=extRecords(),dup=a.filter(function(x){return x.id!==r.id&&x.station===r.station&&x.date===r.date&&x.shift===r.shift&&String(x.pp||"").trim()===r.pp;})[0];
+  function commit(){
+    var b=extRecords().filter(function(x){return !(dup&&x.id===dup.id);}),i=b.findIndex(function(x){return x.id===r.id;});
+    r.updatedAt=new Date().toISOString();if(i>=0){r.createdAt=b[i].createdAt||r.updatedAt;b[i]=r;}else{r.createdAt=r.updatedAt;b.push(r);}
+    if(!wr(XKEY,b))return;
+    lastDS={date:r.date,shift:r.shift};setAllDefaults(r.date,r.shift,true);
+    toast((editId?"Report updated":"Report saved")+" – "+BYKEY[r.station].label);
+    renderForm(curKey,null);renderSaved();$x("savedPanel").scrollIntoView({block:"start"});
+  }
+  if(dup)ask("A "+BYKEY[r.station].label+" report for "+D(r.date)+" Shift "+r.shift+(r.pp?" PP "+r.pp:"")+" already exists. Replace it?","REPLACE",commit);else commit();
+}
+function delExt(id){ask("Delete this report permanently? This cannot be undone.","DELETE",function(){wr(XKEY,extRecords().filter(function(x){return x.id!==id;}));toast("Report deleted");if(editId===id)renderForm(curKey,null);renderSaved();refresh();});}
+
+/* ---------- navigation ---------- */
+var nativePanels=[].slice.call(document.querySelectorAll(".wrap > .box:not(#shpvExt):not(#savedPanel)"));
+function showNative(on){nativePanels.forEach(function(el){el.style.display=on?"":"none";});}
+function hideSub(){["extOverview","extDetail","extEditor","extSettings","extHistory"].forEach(function(id){$x(id).hidden=true;});}
+function setAllDefaults(d,s,force){if(allTouched&&!force)return;$x("allDate").value=d||today();$x("allShift").value=s||"";}
+function mainActive(v){$x("navDashboard").classList.toggle("active",v==="dash");$x("navProductionReport").classList.toggle("active",v==="prod");}
+function showDash(p){
+  view="dash";page=p||"overview";showNative(false);$x("savedPanel").hidden=true;$x("prodBar").hidden=true;mainActive("dash");
+  hideSub();$x("dashboardTools").hidden=false;$x("extFilters").hidden=(page==="settings");
+  var map={overview:"extOverview",detail:"extDetail",settings:"extSettings",history:"extHistory"};$x(map[page]).hidden=false;
+  if(page==="overview")renderOverview();else if(page==="detail")renderDetail(detailSid);else if(page==="settings")renderSettings();else renderHistory();
+}
+function openStation(key,rec){
+  var s=BYKEY[key];if(!s)return;
+  var same=(view==="prod"&&curKey===key);
+  view="prod";curKey=key;try{localStorage.setItem(LASTKEY,key);}catch(e){}
+  mainActive("prod");hideSub();$x("dashboardTools").hidden=true;$x("extFilters").hidden=true;$x("prodBar").hidden=false;
+  $x("prodSel").value=key;[].forEach.call($x("productionStationNav").children,function(b){b.classList.toggle("active",b.dataset.sid===s.sid);});
+  var sp=$x("savedPanel");
+  if(s.native){
+    showNative(true);$x("extEditor").hidden=true;
+    var rep=$x("rep").closest(".box");rep.parentNode.insertBefore(sp,rep.nextSibling);
+    if(!same||$x("stn").value!==key)switchStationTo(key);
+    if(!allTouched){var dv=$x("date").value,sv=$x("shift").value;if(dv)setAllDefaults(dv,sv,true);}
+  }else{
+    showNative(false);$x("extEditor").hidden=false;$x("extEditor").parentNode.insertBefore(sp,$x("extEditor").nextSibling);
+    if(rec||!same||!$x("extEditor").firstChild)renderForm(key,rec||null);
+  }
+  sp.hidden=false;renderSaved();
+}
+function showProd(){openStation(curKey||localStorage.getItem(LASTKEY)||ST[0].key);}
+
+/* ---------- Dashboard ---------- */
+function renderOverview(){
+  var rs=scopeReports(),sm=summary(rs),rows=sm.rows,by={};rows.forEach(function(r){by[r.s.sid]=r;});
+  var fg=by.fg,pre=by.pre,preOK=S(pre.list.map(function(r){return r.okTot||0;})),preNG=S(pre.list.map(function(r){return r.ngTot||0;})),preProd=S(pre.list.map(function(r){return r.okTot!==null?(r.total||0):0;}));
+  var allDT=S(rows.map(function(r){return r.dt;})),active=rows.filter(function(r){return r.list.length;}).length,f=fvals();
+  var k=[["Plant Target (FG)",f0(fg.tv.total),"","1 hr: "+f0(fg.tv.hourly)],["Final FG Output",f0(fg.actual),"k-ok","FG Credit only"],["Production Gap",f0(fg.gap),fg.gap>0?"k-warn":"k-ok",fg.gap>0?"Short of target":"Target met"],["Target Achievement",fg.ach.toFixed(1)+"%","",""],
+    ["Remaining Target",f0(Math.max(0,fg.gap)),"k-warn",""],["Overall Downtime",f0(allDT)+" min","k-warn","All stations"],["Pre EL OK",f0(preOK),"k-ok",""],["Pre EL NG",f0(preNG)+" / "+(preProd?(preNG/preProd*100).toFixed(2):"0.00")+"%","k-ng",""],["Active Stations",active+"/10","",sm.shifts+" shift(s) in view"]];
+  var h="<div class=\"note\" style=\"margin-bottom:8px\">Showing: <b>"+(f.date?D(f.date):"All dates")+"</b> · <b>"+(f.shift?"Shift "+f.shift:"All shifts")+"</b>"+(f.station?" · "+E(BYKEY[f.station].label):"")+(f.pp?" · PP “"+E(f.pp)+"”":"")+". Targets are per shift × "+sm.shifts+" shift(s) in view.</div>";
+  h+="<div class=\"kpis\">"+k.map(function(x){return "<div class=\"kpi "+x[2]+"\"><div class=\"l\">"+x[0]+"</div><div class=\"v\">"+x[1]+"</div><div class=\"u\">"+(x[3]||"&nbsp;")+"</div></div>";}).join("")+"</div>";
+  h+="<div class=\"ds\"><h3>Station-wise Plan vs Actual</h3><div class=\"tw\"><table><thead><tr><th>Station</th><th>1 Hr Target</th><th>Target</th><th>Actual</th><th>Gap</th><th>Achievement</th><th>Downtime</th><th>Status</th></tr></thead><tbody>"+
+   rows.map(function(r){var cls=r.status==="Target Achieved"?"ok":r.status==="Below Target"?"wn":r.status==="Stopped"?"ng":"mu";
+    return "<tr><td class=\"l\"><button type=\"button\" class=\"btn sec sm\" data-act=\"detail\" data-sid=\""+r.s.sid+"\">"+E(r.s.label)+"</button></td><td>"+f0(r.tv.hourly)+(r.tv.enabled?" <small>(1-hr)</small>":"")+"</td><td>"+f0(r.tv.total)+"</td><td><b>"+f0(r.actual)+"</b></td><td>"+f0(r.gap)+"</td><td><div class=\"pbar\"><i style=\"width:"+Math.min(100,r.ach)+"%\"></i></div>"+r.ach.toFixed(1)+"%</td><td>"+f0(r.dt)+" min</td><td><span class=\"st "+cls+"\">"+r.status+"</span></td></tr>";}).join("")+"</tbody></table></div></div>";
+  h+="<div class=\"act\"><button type=\"button\" class=\"btn ok\" data-act=\"copyAll\">Copy All Stations WhatsApp Report</button><button type=\"button\" class=\"btn sec\" data-act=\"xlsxAll\">Download Excel</button><button type=\"button\" class=\"btn sec\" data-act=\"pdfAll\">Download PDF</button></div>";
+  h+="<p class=\"note\">Plant output is taken from FG Credit only; sequential station outputs are shown individually and never added together. Data is stored in this browser on this device (LocalStorage + IndexedDB) – there is no shared server, so other devices do not update live. Use Save Backup / Load Backup to move data between devices.</p>";
+  setHtml($x("extOverview"),h);
+}
+function renderDetail(sid){
+  var s=BYSID[sid]||ST[0];detailSid=s.sid;var rs=scopeReports(),sm=summary(rs),row=sm.rows.filter(function(r){return r.s.sid===s.sid;})[0];
+  var list=row.list.slice().sort(function(a,b){return (a.date+a.shift).localeCompare(b.date+b.shift);}),n=list[list.length-1];
+  var h="<div class=\"act\" style=\"margin:0 0 10px\"><button type=\"button\" class=\"btn sec sm\" data-act=\"back\">Back to Dashboard</button><button type=\"button\" class=\"btn pri sm\" data-act=\"openst\" data-sid=\""+s.sid+"\">Open "+E(s.label)+" Report Page</button></div><h3 class=\"ds\">"+E(s.label)+" – Report Details</h3>";
+  if(!n){setHtml($x("extDetail"),h+"<div class=\"emp\">No report for this station under the selected filters.</div>");return;}
+  h+="<div class=\"kpis\"><div class=\"kpi\"><div class=\"l\">Actual</div><div class=\"v\">"+f0(row.actual)+"</div></div><div class=\"kpi\"><div class=\"l\">Target</div><div class=\"v\">"+f0(row.tv.total)+"</div></div><div class=\"kpi k-warn\"><div class=\"l\">Gap</div><div class=\"v\">"+f0(row.gap)+"</div></div><div class=\"kpi k-ng\"><div class=\"l\">Downtime</div><div class=\"v\">"+f0(row.dt)+" min</div></div></div>";
+  if(!n.fg){var cum=0,ht=row.tv.hourly;
+    h+="<h3 class=\"ds\">Hourly Plan vs Actual – "+D(n.date)+" Shift "+E(n.shift||"-")+"</h3><div class=\"tw\"><table><thead><tr><th>Hour</th><th>Target</th><th>Cum. Target</th><th>Actual</th><th>Cum. Actual</th><th>Ach %</th><th>Gap</th><th>Est. Loss (min)</th></tr></thead><tbody>";
+    for(var i=0;i<8;i++){var a=n.hourly[i];if(a!==null)cum+=a;var ct=ht*(i+1);h+="<tr><td class=\"l\">"+ordLbl(i)+"</td><td>"+f2(ht)+"</td><td>"+f2(ct)+"</td><td>"+show(a)+"</td><td>"+cum+"</td><td>"+(a===null||!ct?"-":(cum/ct*100).toFixed(1)+"%")+"</td><td>"+(a===null?"-":f0(Math.max(0,ct-cum)))+"</td><td>"+(a===null||!ht?"-":f2(Math.max(0,(ht-a)/ht*60)))+"</td></tr>";}
+    h+="</tbody></table></div>";}
+  h+="<h3 class=\"ds\">Reports in view</h3>"+list.slice().reverse().map(function(r){return cardHtml(r,false)+"<div class=\"act\" style=\"margin:-4px 0 10px\"><button type=\"button\" class=\"btn ok sm\" data-act=\"copyrec\" data-src=\""+r.src+"\" data-id=\""+E(r.id)+"\">Copy WhatsApp Report</button></div>";}).join("");
+  setHtml($x("extDetail"),h);
+}
+function renderSettings(){
+  var t=targets();
+  var h="<h3 class=\"ds\">Target Settings</h3><p class=\"note\">Enter the normal <b>Shift Target</b> per station. To plan by the hour instead, tick <b>Enable 1-Hr Target</b>, enter the one-hour target and the 8-hour target is calculated automatically (1-hour × 8). Unticked stations keep using their Shift Target. Saving updates the Live Dashboard immediately.</p><div class=\"tw\"><table><thead><tr><th>Station</th><th>Shift Target</th><th>Enable 1-Hr Target</th><th>One-Hour Target</th><th>8-Hour Target (auto)</th><th>Target Hours</th></tr></thead><tbody>"+
+   ST.map(function(s,i){var z=t[s.tkey];return "<tr><td class=\"l\">"+E(s.label)+"</td><td><input type=\"number\" min=\"0\" step=\"1\" data-f=\"total\" data-i=\""+i+"\" value=\""+(+z.total||0)+"\""+(z.hourlyEnabled?" disabled":"")+"></td><td><input type=\"checkbox\" data-f=\"en\" data-i=\""+i+"\""+(z.hourlyEnabled?" checked":"")+" aria-label=\"Enable one-hour target for "+E(s.label)+"\"></td><td><input type=\"number\" min=\"0\" step=\"1\" data-f=\"one\" data-i=\""+i+"\" value=\""+(+z.hourlyTarget||0)+"\""+(z.hourlyEnabled?"":" disabled")+"></td><td><b id=\"t8_"+i+"\">"+f0(z.hourlyEnabled?(+z.hourlyTarget||0)*8:(+z.total||0))+"</b></td><td><input type=\"number\" min=\"1\" max=\"24\" data-f=\"hrs\" data-i=\""+i+"\" value=\""+(+z.hours||8)+"\" style=\"width:70px\"></td></tr>";}).join("")+
+   "</tbody></table></div><div class=\"act\"><button type=\"button\" class=\"btn pri\" data-act=\"savetg\">Save Target Settings</button><button type=\"button\" class=\"btn sec\" data-act=\"back\">Back to Dashboard</button></div>";
+  $x("extSettings").innerHTML=h;
+}
+function settingsCalc(i){
+  var q=function(f){return $x("extSettings").querySelector("[data-f=\""+f+"\"][data-i=\""+i+"\"]");},en=q("en").checked;
+  q("one").disabled=!en;q("total").disabled=en;$x("t8_"+i).textContent=f0(en?(Number(q("one").value)||0)*8:(Number(q("total").value)||0));
+}
+function saveTargets(){
+  var t=targets();
+  ST.forEach(function(s,i){var q=function(f){return $x("extSettings").querySelector("[data-f=\""+f+"\"][data-i=\""+i+"\"]");},z=t[s.tkey];
+    z.hourlyEnabled=q("en").checked;z.hourlyTarget=Math.max(0,Number(q("one").value)||0);z.total=Math.max(0,Number(q("total").value)||0);z.hours=Math.max(1,Math.min(24,Number(q("hrs").value)||8));});
+  if(wr(TKEY,t)){toast("Targets saved – dashboard updated");showDash("overview");}
+}
+function renderHistory(){
+  var rs=scopeReports().slice().sort(function(a,b){return (b.date+b.shift).localeCompare(a.date+a.shift);});
+  var h="<div class=\"act\" style=\"margin:0 0 10px\"><button type=\"button\" class=\"btn sec sm\" data-act=\"back\">Back to Dashboard</button><button type=\"button\" class=\"btn sec sm\" data-act=\"xlsxAll\">Export Excel</button><button type=\"button\" class=\"btn sec sm\" data-act=\"pdfAll\">Export PDF</button><button type=\"button\" class=\"btn r sm\" data-act=\"clrDate\">Delete All Reports for Selected Date</button></div>";
+  h+="<div class=\"note\">"+rs.length+" report(s) match the filters. Reports are never deleted automatically.</div><div class=\"tw\"><table><thead><tr><th>Date</th><th>Shift</th><th>Station</th><th>PP No</th><th>Production</th><th>Downtime</th><th></th></tr></thead><tbody>"+
+   rs.map(function(n){return "<tr><td>"+D(n.date)+"</td><td>"+E(n.shift||"-")+"</td><td class=\"l\">"+E(n.label)+(n.src==="c"?" <small>(working)</small>":"")+"</td><td>"+E(n.pp||"-")+"</td><td>"+(n.fg?"FG "+show(n.fg.fgTotal):show(n.total))+"</td><td>"+(dtShow(n)||"-")+"</td><td class=\"nw\"><button type=\"button\" class=\"btn ok sm\" data-act=\"hcopy\" data-id=\""+E(n.id)+"\">WhatsApp</button> <button type=\"button\" class=\"btn pri sm\" data-act=\"hedit\" data-id=\""+E(n.id)+"\">Edit</button>"+(n.src==="c"?"":" <button type=\"button\" class=\"btn r sm\" data-act=\"hdel\" data-id=\""+E(n.id)+"\">Delete</button>")+"</td></tr>";}).join("")+"</tbody></table></div>";
+  setHtml($x("extHistory"),h);
+}
+function findAny(id){return reports().filter(function(n){return n.id===id;})[0];}
+
+/* ---------- exports: real .xlsx and text PDF, built offline ---------- */
+function sheetXml(rows){
+  var cl=function(i){return colL(i);};
+  return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews><cols><col min=\"1\" max=\"30\" width=\"16\" customWidth=\"1\"/></cols><sheetData>"+rows.map(function(r,ri){return "<row r=\""+(ri+1)+"\">"+r.map(function(c,ci){var ref=cl(ci)+(ri+1),st=ri===0?" s=\"1\"":"";if(c===null||c===undefined||c==="")return "";if(typeof c==="number"&&isFinite(c))return "<c r=\""+ref+"\""+st+"><v>"+c+"</v></c>";return "<c r=\""+ref+"\""+st+" t=\"inlineStr\"><is><t xml:space=\"preserve\">"+xe(String(c).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,""))+"</t></is></c>";}).join("")+"</row>";}).join("")+"</sheetData></worksheet>";
+}
+function buildXlsx(sheets){
+  var X="<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>",ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main",rn="http://schemas.openxmlformats.org/officeDocument/2006/relationships",f=[];
+  f.push({name:"[Content_Types].xml",text:X+"<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/><Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>"+sheets.map(function(s,i){return "<Override PartName=\"/xl/worksheets/sheet"+(i+1)+".xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>";}).join("")+"</Types>"});
+  f.push({name:"_rels/.rels",text:X+"<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\""+rn+"/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>"});
+  f.push({name:"xl/workbook.xml",text:X+"<workbook xmlns=\""+ns+"\" xmlns:r=\""+rn+"\"><sheets>"+sheets.map(function(s,i){return "<sheet name=\""+xe(s.name)+"\" sheetId=\""+(i+1)+"\" r:id=\"rId"+(i+1)+"\"/>";}).join("")+"</sheets></workbook>"});
+  f.push({name:"xl/_rels/workbook.xml.rels",text:X+"<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"+sheets.map(function(s,i){return "<Relationship Id=\"rId"+(i+1)+"\" Type=\""+rn+"/worksheet\" Target=\"worksheets/sheet"+(i+1)+".xml\"/>";}).join("")+"<Relationship Id=\"rId"+(sheets.length+1)+"\" Type=\""+rn+"/styles\" Target=\"styles.xml\"/></Relationships>"});
+  f.push({name:"xl/styles.xml",text:X+"<styleSheet xmlns=\""+ns+"\"><fonts count=\"2\"><font><sz val=\"10\"/><name val=\"Arial\"/></font><font><b/><sz val=\"10\"/><color rgb=\"FFFFFFFF\"/><name val=\"Arial\"/></font></fonts><fills count=\"3\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF0F2942\"/></patternFill></fill></fills><borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs><cellXfs count=\"2\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/><xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\"/></cellXfs></styleSheet>"});
+  sheets.forEach(function(s,i){f.push({name:"xl/worksheets/sheet"+(i+1)+".xml",text:sheetXml(s.rows)});});
+  return zipStore(f,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+}
+function exportSets(rs){
+  var sm=summary(rs),all=[["Date","Shift","Station","PP No"].concat(ORD.map(function(o){return o+" hr";}),["Total Production","Total OK","Total NG","Downtime (min)","Downtime (as entered)","Reason","Details","Machine-wise (hr1..hr8)"])];
+  rs.slice().sort(function(a,b){return (a.date+a.shift+a.key).localeCompare(b.date+b.shift+b.key);}).forEach(function(n){
+    var det=n.extras.map(function(p){return p[0]+": "+p[1];});if(n.str)det.push("NG Strings "+n.str.total+" ("+n.str.ngPct.toFixed(2)+"%) / OK Strings "+n.str.ok);if(n.major)det.push("Major defect: "+n.major);
+    if(n.fg)det.push("A "+show(n.fg.a)+", A2 "+show(n.fg.a2)+", A3 "+show(n.fg.a3)+", C "+show(n.fg.c)+", R "+show(n.fg.r)+", Retest "+show(n.fg.rt)+", Total "+n.fg.total+", FG Total "+show(n.fg.fgTotal));
+    all.push([D(n.date),n.shift,n.label,n.pp].concat(n.hourly.map(function(v){return v===null?"":v;}),[n.fg?(n.fg.fgTotal===null?"":n.fg.fgTotal):(n.total===null?"":n.total),n.okTot===null||n.okTot===undefined?"":n.okTot,n.ngTot===null||n.ngTot===undefined?"":n.ngTot,n.downMin||"",n.downText,n.reason,det.join(" | "),n.per&&n.units.length>1?n.per.map(function(r,i){return ORD[i]+": "+r.map(show).join("/");}).join("; "):""]));});
+  var summ=[["Station","1 Hr Target","Target","Actual","Gap","Achievement %","Downtime (min)","Status"]].concat(sm.rows.map(function(r){return [r.s.label,Math.round(r.tv.hourly*100)/100,r.tv.total,r.actual,r.gap,Math.round(r.ach*100)/100,r.dt,r.status];}));
+  var sh=[{name:"Summary",rows:summ},{name:"All Reports",rows:all}];
+  var pre=rs.filter(function(n){return n.key==="Pre EL";});if(pre.length)sh.push({name:"Pre EL Defects",rows:[["Date","Shift","PP No","Total","OK","NG"].concat(DEFECTS,["Major Defect"])].concat(pre.map(function(n){return [D(n.date),n.shift,n.pp,n.total===null?"":n.total,n.okTot===null?"":n.okTot,n.ngTot===null?"":n.ngTot].concat(DEFECTS.map(function(d){return n.defects&&n.defects[d]!==undefined?n.defects[d]:"";}),[n.major]);}))});
+  var fg=rs.filter(function(n){return n.fg;});if(fg.length)sh.push({name:"FG Credit",rows:[["Date","Shift","PP No","A Grade","A2 Grade","A3 Grade","C Grade","R Grade","Retest","Total Modules","FG Total"]].concat(fg.map(function(n){var g=n.fg;return [D(n.date),n.shift,n.pp,g.a===null?"":g.a,g.a2===null?"":g.a2,g.a3===null?"":g.a3,g.c===null?"":g.c,g.r===null?"":g.r,g.rt===null?"":g.rt,g.total,g.fgTotal===null?"":g.fgTotal];}))});
+  return sh;
+}
+function fileStamp(){return new Date().toISOString().slice(0,10);}
+function doXlsx(rs,name){if(!rs.length){toast("No reports to export for the current selection",true);return;}try{saveBlob(buildXlsx(exportSets(rs)),name+"_"+fileStamp()+".xlsx");toast("Excel file downloaded");}catch(e){toast("Excel export failed: "+e.message,true);}}
+function pdfBytes(lines){
+  var map={"–":"-","—":"-","’":"'","‘":"'","“":"\"","”":"\"","•":"-","₹":"Rs"},clean=lines.map(function(l){return String(l).replace(/[–—’‘“”•₹]/g,function(c){return map[c];}).replace(/[^\x20-\x7E\xB0]/g,"?");}),W=170,out=[];
+  clean.forEach(function(l){if(!l.length){out.push("");return;}while(l.length>W){out.push(l.slice(0,W));l=l.slice(W);}out.push(l);});
+  var PL=58,pages=[];for(var i=0;i<out.length;i+=PL)pages.push(out.slice(i,i+PL));if(!pages.length)pages=[[""]];
+  var objs=[],pos=0,body="%PDF-1.4\n",offs=[];function add(s){offs.push(body.length);body+=(offs.length)+" 0 obj\n"+s+"\nendobj\n";}
+  var np=pages.length;add("<< /Type /Catalog /Pages 2 0 R >>");add("<< /Type /Pages /Kids ["+pages.map(function(_,i){return (4+i*2)+" 0 R";}).join(" ")+"] /Count "+np+" >>");add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>");
+  pages.forEach(function(p,i){var cs="BT /F1 7.5 Tf 9 TL 30 565 Td\n"+p.map(function(l){return "("+l.replace(/[\\()]/g,"\\$&")+") Tj T*";}).join("\n")+"\nET";
+    add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents "+(5+i*2)+" 0 R >>");add("<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream");});
+  var xr=body.length,x="xref\n0 "+(offs.length+1)+"\n0000000000 65535 f \n";offs.forEach(function(o){x+=("0000000000"+o).slice(-10)+" 00000 n \n";});
+  body+=x+"trailer\n<< /Size "+(offs.length+1)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF";
+  var u=new Uint8Array(body.length);for(var k=0;k<body.length;k++)u[k]=body.charCodeAt(k)&255;return u;
+}
+function doPdf(rs,name,title){
+  if(!rs.length){toast("No reports to export for the current selection",true);return;}
+  var sm=summary(rs),L=["SHPV PRODUCTION REPORT - "+title,"Generated: "+new Date().toLocaleString(),"",""],pd=function(s,n){s=String(s);return s.length>=n?s.slice(0,n-1)+" ":s+new Array(n-s.length+1).join(" ");};
+  L.push(pd("Station",26)+pd("Target",10)+pd("Actual",10)+pd("Gap",10)+pd("Ach %",9)+pd("Down(min)",11)+"Status");
+  sm.rows.forEach(function(r){L.push(pd(r.s.label,26)+pd(Math.round(r.tv.total),10)+pd(r.actual,10)+pd(Math.round(r.gap),10)+pd(r.ach.toFixed(1),9)+pd(Math.round(r.dt),11)+r.status);});
+  L.push("","=".repeat(100));
+  rs.slice().sort(function(a,b){return (a.date+a.shift+a.sid).localeCompare(b.date+b.shift+b.sid);}).forEach(function(n){waRec(n,{head:true}).replace(/\*/g,"").split("\n").forEach(function(l){L.push(l);});L.push("","-".repeat(100));});
+  try{saveBlob(new Blob([pdfBytes(L)],{type:"application/pdf"}),name+"_"+fileStamp()+".pdf");toast("PDF downloaded");}catch(e){toast("PDF export failed: "+e.message,true);}
+}
+function exportScope(){return view==="prod"?reports().filter(function(r){return r.key===curKey;}):scopeReports();}
+
+/* ---------- one delegated click handler for the whole module (no duplicate listeners) ---------- */
+function allParams(){return view==="prod"?{date:$x("allDate").value,shift:$x("allShift").value}:{date:$x("xfDate").value,shift:$x("xfShift").value};}
+document.querySelector(".wrap").addEventListener("click",function(e){
+  var b=e.target.closest("[data-act],.spill[data-sid],#navDashboard,#navProductionReport");if(!b)return;
+  if(b.id==="navDashboard"){showDash("overview");return;}
+  if(b.id==="navProductionReport"){showProd();return;}
+  if(b.dataset.sid&&!b.dataset.act){openStation(BYSID[b.dataset.sid].key);return;}
+  var a=b.dataset.act,id=b.dataset.id,p;
+  switch(a){
+   case "settings":showDash("settings");break;case "history":showDash("history");break;case "back":showDash("overview");break;
+   case "detail":detailSid=b.dataset.sid;showDash("detail");break;
+   case "openst":openStation(BYSID[b.dataset.sid].key);break;
+   case "copyAll":p=allParams();copyText(waAll(p.date,p.shift),"All-stations WhatsApp report copied");break;
+   case "xlsxAll":doXlsx(exportScope(),view==="prod"?"SHPV_"+BYKEY[curKey].sid+"_Reports":"SHPV_All_Reports");break;
+   case "pdfAll":doPdf(exportScope(),view==="prod"?"SHPV_"+BYKEY[curKey].sid+"_Reports":"SHPV_All_Reports",view==="prod"?BYKEY[curKey].label:"ALL STATIONS");break;
+   case "xxlsx":doXlsx(exportScope(),"SHPV_"+BYKEY[curKey].sid+"_Reports");break;
+   case "xpdf":doPdf(exportScope(),"SHPV_"+BYKEY[curKey].sid+"_Reports",BYKEY[curKey].label);break;
+   case "xsave":saveExt();break;
+   case "xnew":renderForm(curKey,null);break;
+   case "xcopy":var r=readForm(),n=normExt(r);if(!hasContent(n)){toast("Nothing entered yet",true);break;}copyText(waRec(n,{head:true}));break;
+   case "edit":var n1=findN(b.dataset.src,id);if(!n1)break;
+    if(b.dataset.src==="x"){var rec=extRecords().filter(function(x){return x.id===id;})[0];renderForm(curKey,rec);window.scrollTo({top:$x("extEditor").getBoundingClientRect().top+window.scrollY-60});}
+    else{loadSavedById(id);window.scrollTo({top:$x("mainTitle").getBoundingClientRect().top+window.scrollY-60});toast("Report loaded for editing – click Save Shift to update");}break;
+   case "del":if(b.dataset.src==="x")delExt(id);else deleteSavedById(id);break;
+   case "copy":var n2=findN(b.dataset.src,id);if(n2)copyText(waRec(n2,{head:true}));break;
+   case "copyrec":var n3=findAny(id)||findNsrc(b.dataset.src,id);if(n3)copyText(waRec(n3,{head:true}));break;
+   case "hcopy":var n4=findAny(id);if(n4)copyText(waRec(n4,{head:true}));break;
+   case "hedit":var n5=findAny(id);if(!n5)break;if(n5.src==="x"){openStation(n5.key,extRecords().filter(function(x){return x.id===id;})[0]);}else{openStation(n5.key);if(n5.src==="h")loadSavedById(id);}break;
+   case "hdel":var n6=findAny(id);if(!n6)break;if(n6.src==="x")ask("Delete this "+n6.label+" report permanently?","DELETE",function(){wr(XKEY,extRecords().filter(function(x){return x.id!==id;}));toast("Report deleted");renderHistory();});
+    else ask("Delete this saved "+n6.label+" report permanently?","DELETE",function(){wr(HKEY,readHist().filter(function(y){return y.id!==id;}));renderHist();toast("Report deleted");renderHistory();});break;
+   case "savetg":saveTargets();break;
+   case "clrDate":var d=$x("xfDate").value;if(!d){toast("Select a date in the filter first",true);break;}
+    ask("Permanently delete ALL Pre EL / Final EL / FG Credit reports dated "+D(d)+"? Native station saved shifts are not affected.","DELETE",function(){wr(XKEY,extRecords().filter(function(r){return r.date!==d;}));toast("Deleted");renderHistory();});break;
+   case "fLatest":$x("xfDate").value=latestDate();refresh();break;
+   case "fAll":["xfDate","xfShift","xfStation","xfPP"].forEach(function(i){$x(i).value="";});refresh();break;
+  }
+});
+function findNsrc(src,id){return null;}
+$x("extSettings").addEventListener("input",function(e){var i=e.target.dataset&&e.target.dataset.i;if(i!==undefined)settingsCalc(i);});
+$x("extSettings").addEventListener("change",function(e){var i=e.target.dataset&&e.target.dataset.i;if(i!==undefined)settingsCalc(i);});
+$x("extEditor").addEventListener("input",function(e){if(/^(xr_h|xr_ok|fg_)/.test(e.target.id))formTotals();});
+["sfDate","sfShift","sfPP"].forEach(function(id){$x(id).addEventListener("input",renderSaved);$x(id).addEventListener("change",renderSaved);});
+["xfDate","xfShift","xfStation","xfPP"].forEach(function(id){$x(id).addEventListener("input",refresh);$x(id).addEventListener("change",refresh);});
+$x("allDate").addEventListener("change",function(){allTouched=true;});$x("allShift").addEventListener("change",function(){allTouched=true;});
+$x("prodSel").addEventListener("change",function(){openStation($x("prodSel").value);});
+
+var rq=0;function refresh(){if(rq)return;rq=requestAnimationFrame(function(){rq=0;
+  if(view==="prod")renderSaved();else if(page==="overview")renderOverview();else if(page==="history")renderHistory();else if(page==="detail")renderDetail(detailSid);});}
+window.SHPV_refresh=refresh;
+window.SHPV_importExt=function(o){
+  try{
+    if(Array.isArray(o.extRecords)){var cur=extRecords(),have={};cur.forEach(function(r){have[r.id]=1;});
+      o.extRecords.forEach(function(r){if(r&&r.station){if(!r.id)r.id=rid();if(!have[r.id]){cur.push(r);have[r.id]=1;}}});wr(XKEY,cur);}
+    if(o.extTargets&&typeof o.extTargets==="object")wr(TKEY,o.extTargets);
+  }catch(e){}
+  refresh();
+};
+window.addEventListener("storage",function(e){if(e.key===XKEY||e.key===TKEY||e.key===HKEY||Object.keys(STATION_KEYS).some(function(k){return STATION_KEYS[k]===e.key;}))refresh();});
+
+/* ---------- init ---------- */
+$x("prodSel").innerHTML=ST.map(function(s,i){return "<option value=\""+E(s.key)+"\">"+(i+1)+". "+E(s.label)+"</option>";}).join("");
+$x("productionStationNav").innerHTML=ST.map(function(s){return "<button type=\"button\" class=\"spill\" data-sid=\""+s.sid+"\">"+E(s.label)+"</button>";}).join("");
+$x("xfStation").innerHTML="<option value=\"\">All stations</option>"+ST.map(function(s){return "<option value=\""+E(s.key)+"\">"+E(s.label)+"</option>";}).join("");
+extRecords();
+var ld=latestDate();$x("xfDate").value=ld||today();setAllDefaults(today(),"",true);
+showDash("overview");
+})();
+
+</script>
+</body>
+</html>
