@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Solar Production Report &amp; Live Analytics Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f2942">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="config.js"></script>
+<title>SHPV Production Control Center</title>
 <style>
 :root{
   --bg:#070d19;
@@ -59,7 +66,7 @@ body{
   font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;
   -webkit-font-smoothing:antialiased
 }
-.wrap{max-width:840px;margin:0 auto;padding:12px 12px 36px}
+.wrap{max-width:1120px;margin:0 auto;padding:12px 12px 36px}
 .tb{display:flex;gap:7px;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap}
 .tb-g{display:flex;gap:6px;flex-wrap:wrap}
 .box{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden;margin-bottom:13px;box-shadow:var(--shadow)}
@@ -236,13 +243,44 @@ button.btn.sm{padding:5px 10px;font-size:11.5px}
 .big2{font-size:20px;font-weight:800;color:var(--accent)}
 .nw{white-space:nowrap}
 @media(max-width:600px){button.btn{min-height:40px}.act .btn{flex:1 1 calc(50% - 8px)}}
+
+/* ===== v3 control-center dashboard ===== */
+body{background-attachment:fixed}
+.kpis10{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:700px){.kpis10{grid-template-columns:repeat(3,1fr)}}@media(min-width:1000px){.kpis10{grid-template-columns:repeat(5,1fr)}}
+.kpis10 .kpi{animation:rise .35s ease both}.kpis10 .kpi .v{font-size:25px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sgrid{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:620px){.sgrid{grid-template-columns:repeat(2,1fr)}}@media(min-width:960px){.sgrid{grid-template-columns:repeat(5,1fr)}}
+button.sc{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--card-2);border:1px solid var(--line);border-left:5px solid #64748b;border-radius:12px;padding:11px;color:var(--ink);transition:transform .15s,box-shadow .15s;animation:rise .35s ease both}
+button.sc:hover,button.sc:focus-visible{transform:translateY(-2px);box-shadow:var(--shadow);outline:2px solid var(--accent)}
+.sc.s-ok{border-left-color:var(--ok)}.sc.s-wn{border-left-color:var(--warn)}.sc.s-ng{border-left-color:var(--ng)}
+.sc .sh{display:flex;justify-content:space-between;gap:6px;align-items:flex-start;font-size:12.5px}.sc .sm{font-size:11px;color:var(--mute);margin-top:3px}
+.sc .sv{font-size:24px;font-weight:800;margin:6px 0 4px}.sc .sv small{font-size:12px;color:var(--mute);font-weight:600}
+.sc .sg{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin:4px 0}.sc .sg b{color:var(--ink)}
+.mb2{display:flex;align-items:flex-end;gap:2px;height:26px;margin-top:6px}.mb2 i{flex:1;background:var(--accent);border-radius:2px 2px 0 0;min-height:2px;opacity:.85}
+.cgrid{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:860px){.cgrid{grid-template-columns:repeat(2,1fr)}}
+.cc{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.cc h3{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.cc svg{width:100%;height:auto;display:block}
+#cloudPill,#extSaveState{white-space:nowrap}
+#copyFbText{background:var(--inp);color:var(--ink);border:1px solid var(--inpb);border-radius:8px;padding:8px}
+@media(max-width:600px){.wrap{padding:8px 8px 30px}.kpis10 .kpi .v{font-size:21px}}
+
+/* ===== LIVE CLOUD UPGRADE: status bar + mobile ===== */
+.sb{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;margin:0 0 8px;border-radius:10px;font-size:12.5px;background:var(--card-2);border:1px solid var(--line);cursor:pointer;color:var(--ink)}
+.sb .dot{width:11px;height:11px;border-radius:50%;background:#64748b;flex:none}.sb small{font-weight:500;color:var(--mute);font-size:11.5px}
+.sb-live .dot{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.25)}.sb-sync .dot{background:#f59e0b;animation:sbp 1s infinite}.sb-off .dot{background:#94a3b8}.sb-err{border-color:#ef4444}.sb-err .dot{background:#ef4444}
+@keyframes sbp{50%{opacity:.35}}
+html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}.wrap{max-width:100%}
+@media(max-width:600px){input,select,textarea{font-size:16px!important}button.btn{min-height:44px}.tb-g{width:100%}.tb-g .btn{flex:1 1 calc(50% - 6px)}#extNav,#productionStationNav{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}#productionStationNav .spill,#extNav .spill{flex:none}.wrap{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}}
 </style>
 </head>
 <body>
 <div class="wrap">
+ <div id="syncBar" class="sb sb-off" role="button" tabindex="0" title="Tap for Cloud Sync settings"><i class="dot"></i><b>STARTING</b></div>
  <!-- TOP BACKUP & EXPORT TOOLBAR -->
  <div class="tb">
   <div class="tb-g">
+   <button class="btn pri sm" id="cloudBtn" title="Shared realtime database for all phones and computers">Cloud Sync</button>
    <button class="btn ok sm" id="linkf" title="Link a local .json file on your device so every entry auto-saves directly into it">Link Local File</button>
    <button class="btn sec sm" id="expj">Save Backup (.json)</button>
    <button class="btn sec sm" id="impj">Load Backup</button>
@@ -251,10 +289,22 @@ button.btn.sm{padding:5px 10px;font-size:11.5px}
   <div class="tb-g">
    <button class="btn sec sm" id="thm">Light Mode</button>
    <button class="btn sec sm" id="prn">Print</button>
+   <button class="btn ok sm" id="pwaBtn" hidden>Install App</button>
    <button class="btn sec sm" id="dl">Download HTML</button>
   </div>
  </div>
 
+
+  <section class="box" id="cloudBox" hidden>
+   <div class="bh"><div><h1>Cloud Sync (Supabase)</h1><small>One shared database for every phone and computer · realtime · no login</small></div><span class="pill" id="cloudPill">Not connected</span></div>
+   <div class="bd">
+    <div class="pgrid"><label class="flbl">Project URL<input id="cloudUrl" placeholder="https://xxxxxxxx.supabase.co" autocomplete="off" autocapitalize="off"></label>
+    <label class="flbl">Anon / publishable key<input id="cloudKey" placeholder="eyJ... or sb_publishable_... (public key only)" autocomplete="off" autocapitalize="off"></label></div>
+    <div class="act"><button type="button" class="btn pri" id="cloudSave">Save &amp; Connect</button><button type="button" class="btn sec" id="cloudNow">Sync now</button><button type="button" class="btn sec" id="cloudSql">Copy SQL setup</button><button type="button" class="btn sec" id="cloudRec">Recover deleted</button><button type="button" class="btn sec" id="cloudBk">Cloud backup (.json)</button><button type="button" class="btn r" id="cloudOff">Disconnect</button></div>
+    <div class="note" id="cloudNote" style="margin-top:8px">Normally the URL and key are set once in <b>config.js</b> so every phone connects automatically. Use the anon/publishable key only - never a secret or service_role key. A publicly writable site cannot verify who enters data: deletes are soft (recoverable) and every overwritten version is kept in the database history.</div>
+    <div id="cloudRecList"></div>
+   </div>
+  </section>
 
   <!-- SHPV EXTENSION: additive navigation and pages -->
   <section class="box" id="shpvExt">
@@ -304,13 +354,13 @@ button.btn.sm{padding:5px 10px;font-size:11.5px}
    <div class="meta">
     <label>Station
      <select id="stn">
+      <option value="1 – Glass Loading">1st Glass Loading</option>
       <option value="Stringer & Bussing">Stringer &amp; Bussing</option>
+      <option value="2nd Glass loading">2nd Glass Loading</option>
+      <option value="360° Visual inspection">360° Visual Inspection</option>
       <option value="Laminator">Laminator</option>
-      <option value="1 – Glass Loading">1 – Glass Loading</option>
-      <option value="2nd Glass loading">2nd Glass loading</option>
-      <option value="360° Visual inspection">360° Visual inspection</option>
+      <option value="Auto framing">Framing / Auto Framing</option>
       <option value="Testing">Testing</option>
-      <option value="Auto framing">Auto framing</option>
      </select>
     </label>
     <label>Date<input id="date" type="date"></label>
@@ -326,13 +376,13 @@ button.btn.sm{padding:5px 10px;font-size:11.5px}
 
    <!-- QUICK STATION PILLS AT TOP -->
    <div class="stn-bar" id="stnBar" role="tablist" aria-label="Stations" hidden>
+    <button type="button" class="spill" data-s="1 – Glass Loading">1st Glass Loading</button>
     <button type="button" class="spill active" data-s="Stringer & Bussing">Stringer &amp; Bussing</button>
+    <button type="button" class="spill" data-s="2nd Glass loading">2nd Glass Loading</button>
+    <button type="button" class="spill" data-s="360° Visual inspection">360° Visual Inspection</button>
     <button type="button" class="spill" data-s="Laminator">Laminator</button>
-    <button type="button" class="spill" data-s="1 – Glass Loading">1 – Glass Loading</button>
-    <button type="button" class="spill" data-s="2nd Glass loading">2nd Glass loading</button>
-    <button type="button" class="spill" data-s="360° Visual inspection">360° Visual inspection</button>
+    <button type="button" class="spill" data-s="Auto framing">Framing / Auto Framing</button>
     <button type="button" class="spill" data-s="Testing">Testing</button>
-    <button type="button" class="spill" data-s="Auto framing">Auto framing</button>
    </div>
   </div>
  </div>
@@ -377,9 +427,9 @@ button.btn.sm{padding:5px 10px;font-size:11.5px}
   <div class="bd">
    <div class="rep-box"><div class="rep" id="rep"></div></div>
    <div class="act">
-    <button type="button" class="btn pri" id="copy">Copy Report</button>
-    <button type="button" class="btn ok" id="sv" title="Submit this report: it is stored and shown under the form">Save Shift</button>
-    <button type="button" class="btn" id="ns">New Shift</button>
+    <button type="button" class="btn pri" id="copy">Copy WhatsApp Report</button>
+    <button type="button" class="btn ok" id="sv" title="Save a new report, or update the existing one for this date/shift">Save / Update Report</button>
+    <button type="button" class="btn" id="ns">New Report</button>
     <button type="button" class="btn sec" id="dx">DOWNLOAD EXCEL</button>
     <button type="button" class="btn sec" id="dp">DOWNLOAD PDF</button>
     <button type="button" class="btn r" id="clr">Clear</button>
@@ -484,6 +534,7 @@ button.btn.sm{padding:5px 10px;font-size:11.5px}
    <div id="savedList"></div>
   </div>
  </div>
+ <div class="modal" id="copyFb" hidden><div class="mb"><p>Automatic copy was blocked by this browser. The report is selected below &ndash; press <b>Copy</b>, or long-press the text and choose Copy.</p><textarea id="copyFbText" readonly style="width:100%;height:220px;font:12px/1.4 monospace"></textarea><div class="mact" style="margin-top:10px"><button type="button" class="btn sec" id="copyFbClose">CLOSE</button><button type="button" class="btn ok" id="copyFbGo">COPY</button></div></div></div>
  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
  <!-- CONFIRMATION MODAL -->
@@ -494,9 +545,17 @@ button.btn.sm{padding:5px 10px;font-size:11.5px}
   </div>
  </div>
 
- <div class="note">Every entry is automatically saved per station in LocalStorage &amp; IndexedDB. Switching stations, refreshing, or closing the browser will never erase your data; confirming <b>Clear</b> or <b>New Shift</b> automatically archives your current data into <b>Saved Shifts</b> below before resetting the active form so you can restore it anytime with <b>Load</b>.</div>
+ <div class="note">Every entry is saved instantly on this device (LocalStorage &amp; IndexedDB backup) and, when Cloud Sync is LIVE, to the shared cloud database for every user. Switching stations, refreshing, or closing the browser will never erase your data; confirming <b>Clear</b> or <b>New Shift</b> automatically archives your current data into <b>Saved Shifts</b> below before resetting the active form so you can restore it anytime with <b>Load</b>.</div>
 </div>
 
+<script id="shpv-config">
+/* Put the PUBLIC anon key in config.js (recommended) or below. NEVER a service_role/secret key. */
+/* ==========================================================================
+   OPTIONAL: hard-code your Supabase project here (PUBLIC anon key only, never service_role).
+   You can also leave these empty and use the in-app "Cloud Sync" button instead.
+   ========================================================================== */
+window.SHPV_CONFIG = window.SHPV_CONFIG || { url: "", anonKey: "" };
+</script>
 <script>
 /* ==========================================================================
    CONSTANTS, STATIONS & STORAGE KEYS
@@ -1731,6 +1790,7 @@ $("sv").onclick = function() {
     a.unshift(entry);
     msg(lsSet(HKEY, JSON.stringify(a)) ? "Saved " + label(entry) + "." : "Could not save: storage blocked.");
     renderHist(); writeLinkedLocalFile(); idbSave(buildFullBackupPayload());
+    if (window.SHPV_ack) window.SHPV_ack("Saved shift");
   };
   if (dup) ask("A saved shift for " + label(entry) + " already exists. Replace it?", "REPLACE", doSave); else doSave();
 };
@@ -2072,12 +2132,9 @@ $("impf").onchange = function(e) {
 $("prn").onclick = function() { window.print(); };
 $("dl").onclick = function() { saveBlob(new Blob(["<!DOCTYPE html>\n" + document.documentElement.outerHTML], { type: "text/html" }), "solar_production_report.html"); };
 $("copy").onclick = function() {
-  var ct = (curStn() === STATIONS.STR)
-    ? reportText.replace(/\n\n\*Total NG Str : [^\n]*/, "").replace(/\n\n\*Downtime \(min\) : [^\n]*\n\*Overall Downtime : [^\n]*/, "")
-    : reportText;
-  var b = $("copy"), done = function() { b.textContent = "Copied"; setTimeout(function() { b.textContent = "Copy Report"; }, 1200); };
-  var fb = function() { var t = document.createElement("textarea"); t.value = ct; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(t); };
-  try { navigator.clipboard.writeText(ct).then(done, fb); } catch (e) { fb(); }
+  if (!hasData(getCurrentShiftData())) { if (window.SHPV) SHPV.toast("Nothing entered yet - report not copied", true); return; }
+  updateCalculations();
+  SHPV.copy(SHPV.finalText(curStn(), reportText));
 };
 
 /* ==========================================================================
@@ -2144,7 +2201,7 @@ var view="dash",page="overview",curKey=null,editId=null,detailSid=null,allTouche
 /* ---------- small helpers ---------- */
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function rd(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
-function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast("Storage error – data NOT saved",true);return false;}}
+function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));if(k===XKEY)cloudDirty();return true;}catch(e){toast("Storage error – data NOT saved",true);return false;}}
 function N(v){if(v===""||v===null||v===undefined)return null;var n=parseFloat(v);return isFinite(n)?n:null;}
 function S(a){return a.reduce(function(s,v){return s+(v||0);},0);}
 function f0(n){return (Number(n)||0).toLocaleString("en-IN");}
@@ -2156,11 +2213,6 @@ function rid(){return "r"+Date.now().toString(36)+Math.floor(Math.random()*1e6).
 var toastT=null;
 function toast(t,bad){var e=$x("toast");if(!e)return;e.textContent=t;e.className="toast"+(bad?" bad":"");e.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){e.hidden=true;},2600);}
 function setHtml(el,h){if(el._h!==h){el._h=h;el.innerHTML=h;}}
-function copyText(t,okMsg){
-  function fb(){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand("copy");}catch(e){}a.remove();toast(ok?(okMsg||"WhatsApp report copied"):"Copy failed – long-press the text to copy manually",!ok);}
-  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(function(){toast(okMsg||"WhatsApp report copied");},fb);else fb();
-}
-
 /* ---------- stored extension records (Pre EL / Final EL / FG Credit) ---------- */
 function extRecords(){
   var a=rd(XKEY,[]);if(!Array.isArray(a))a=[];
@@ -2200,13 +2252,18 @@ function normNative(st){
   if(key==="Stringer & Bussing"){var nt=[0,0,0],mt=[0,0,0];for(var h2=0;h2<8;h2++)for(var j2=0;j2<3;j2++){nt[j2]+=ngs[h2][j2]||0;mt[j2]+=per[h2][j2]||0;}
     var T=S(mt),strs=T*12,NG=S(nt);n.ngs=ngs;n.str={per:nt,total:NG,strings:strs,ok:strs-NG,ngPct:strs?NG/strs*100:0,mt:mt};}
   else if(C>1)n.mt=units.map(function(_,j3){var t3=0;per.forEach(function(r){t3+=r[j3]||0;});return t3;});
-  return n;
+  n.raw=st;return n;
 }
 function normExt(r){
   var s=BYKEY[r.station];if(!s||s.native)return null;
+  var hdt=Array.isArray(r.hourlyDowntime)?r.hourlyDowntime:[],hrs=Array.isArray(r.hourlyReasons)?r.hourlyReasons:[],dtSum=0,dtLines=[];
+  for(var di=0;di<8;di++){var dv=N(hdt[di]);if(dv!==null&&dv>0)dtSum+=dv;var dr=String(hrs[di]||"").trim();if(dr)dtLines.push(ORD[di]+" hr: "+dr+(dv!==null&&dv>0?" ("+dv+" min)":""));}
+  var manualDown=String(r.downtime===undefined||r.downtime===null?"":r.downtime).trim();
+  var manualReason=String(r.reason||"").trim();
+  var combinedReason=[manualReason].concat(dtLines).filter(Boolean).join("\n");
   var n={sid:s.sid,key:s.key,label:s.label,date:r.date||"",shift:r.shift||"",pp:String(r.pp||"").trim(),units:[s.label],per:null,hourly:[],total:null,ok:null,okTot:null,ngTot:null,ngPer:null,
-    downMin:0,downText:String(r.downtime===undefined||r.downtime===null?"":r.downtime).trim(),reason:String(r.reason||"").trim(),extras:[],defects:null,major:String(r.majorDefect||"").trim(),fg:null,savedAt:r.updatedAt||"",id:r.id};
-  var m=n.downText.match(/(\d+(\.\d+)?)/);n.downMin=m?parseFloat(m[1]):0;
+    downMin:dtSum,downText:manualDown||(dtSum>0?f2(dtSum)+" min":""),hourlyDowntime:hdt,hourlyReasons:hrs,reason:combinedReason,extras:[],defects:null,major:String(r.majorDefect||"").trim(),fg:null,savedAt:r.updatedAt||"",id:r.id};
+  var m=n.downText.match(/(\d+(\.\d+)?)/);if(manualDown&&m)n.downMin=parseFloat(m[1]);
   if(s.key==="FG CREDIT"){var g={a:N(r.aGrade),a2:N(r.a2),a3:N(r.a3),c:N(r.cGrade),r:N(r.rGrade),rt:N(r.retest),fgTotal:N(r.fgTotal)};g.total=N(r.total);if(g.total===null)g.total=S([g.a,g.a2,g.a3,g.c,g.r,g.rt]);
     n.fg=g;n.hourly=[null,null,null,null,null,null,null,null];n.total=g.total;return n;}
   var hr=Array.isArray(r.hourly)?r.hourly:[],any=false;for(var i=0;i<8;i++){var v=N(hr[i]);n.hourly.push(v);if(v!==null)any=true;}
@@ -2222,7 +2279,7 @@ function normExt(r){
   if(String(r.fgDetails||"").trim())n.extras.push(["FG Credit Details",String(r.fgDetails).trim()]);
   return n;
 }
-function hasContent(n){return n.total!==null||(n.fg&&true)||n.reason||n.downText||n.extras.length>0;}
+function hasContent(n){return n.total!==null||(n.fg&&true)||n.reason||n.downText||(n.downMin>0)||n.extras.length>0;}
 
 /* All reports that count for dashboard / exports / All-Stations (backup-tagged copies are excluded). */
 function reports(){
@@ -2249,6 +2306,9 @@ function waRec(n,o){
   if(n.pp)L.push("*PP No : "+n.pp+"*");
   if(n.fg){var g=n.fg;
     L.push("A Grade : "+show(g.a),"A2 Grade : "+show(g.a2),"A3 Grade (Non Safety) : "+show(g.a3),"C Grade (Safety) : "+show(g.c),"R Grade Modules : "+show(g.r),"Retest Modules : "+show(g.rt),"*Total Modules : "+g.total+"*","*FG Total Modules : "+show(g.fgTotal)+"*");
+    L.push("","*Downtime : "+(dtShow(n)||"-")+"*");
+    if(n.hourlyDowntime&&n.hourlyDowntime.some(function(v){return N(v)>0;})){L.push("*Hour-wise Downtime*");for(var fh=0;fh<8;fh++){var fd=N(n.hourlyDowntime[fh]),fr=(n.hourlyReasons||[])[fh]||"";if(fd!==null&&fd>0||String(fr).trim())L.push(ORD[fh]+" hr : "+(fd!==null?f2(fd):"0")+" min"+(String(fr).trim()?" | "+fr:""));}}
+    if(n.reason)L.push("Reason :\n"+n.reason);
     return L.join("\n");}
   L.push("","*Hourly Production*");
   var multi=n.per&&n.units.length>1;
@@ -2266,22 +2326,11 @@ function waRec(n,o){
   if(n.defects){L.push("","*Defect-wise Rejection*");Object.keys(n.defects).forEach(function(d){L.push(d+" : "+n.defects[d]);});}
   if(n.key==="Pre EL"&&n.major)L.push("*Major Defect : "+n.major+"*");
   L.push("","*Downtime : "+(dtShow(n)||"-")+"*");
+  if(n.hourlyDowntime&&n.hourlyDowntime.some(function(v){return N(v)>0;})){L.push("*Hour-wise Downtime*");for(var dh=0;dh<8;dh++){var dv=N(n.hourlyDowntime[dh]),dr=(n.hourlyReasons||[])[dh]||"";if(dv!==null&&dv>0||String(dr).trim())L.push(ORD[dh]+" hr : "+(dv!==null?f2(dv):"0")+" min"+(String(dr).trim()?" | "+dr:""));}}
   L.push(n.reason.indexOf("\n")>=0?"Reason :\n"+n.reason:"Reason : "+(n.reason||"-"));
   n.extras.forEach(function(p){L.push(p[0]+" : "+p[1]);});
   return L.join("\n");
 }
-function waAll(date,shift){
-  var rs=reports(),L=["*SHPV – ALL STATIONS PRODUCTION REPORT*","","Date: "+(date?D(date):"All dates"),"Shift: "+(shift||"All shifts")],fg=0,fgAny=false;
-  ST.forEach(function(s,i){
-    var list=rs.filter(function(r){return r.key===s.key&&(!date||r.date===date)&&(!shift||r.shift===shift);});
-    L.push("","*"+(i+1)+". "+s.label+"*");
-    if(!list.length){L.push("No Report Entered");return;}
-    list.forEach(function(n,j){if(j)L.push("- - - - - - - -");L.push(waRec(n,{showDS:!date||!shift}));if(n.fg&&n.fg.fgTotal!==null){fg+=n.fg.fgTotal;fgAny=true;}});
-  });
-  if(fgAny)L.push("","*FINAL PLANT OUTPUT (FG Credit) : "+fg+" modules*");
-  return L.join("\n");
-}
-
 /* ---------- dashboard maths ---------- */
 function fvals(){return {date:$x("xfDate").value,shift:$x("xfShift").value,station:$x("xfStation").value,pp:$x("xfPP").value.trim().toLowerCase()};}
 function scopeReports(){var f=fvals();return reports().filter(function(r){return(!f.date||r.date===f.date)&&(!f.shift||r.shift===f.shift)&&(!f.station||r.key===f.station)&&(!f.pp||r.pp.toLowerCase().indexOf(f.pp)>=0);});}
@@ -2331,7 +2380,7 @@ function findN(src,id){return savedFor(curKey).filter(function(n){return n.id===
 
 /* ---------- extension entry forms (Pre EL, Final EL, FG Credit) ---------- */
 function ordLbl(i){return ORD[i]+" Hour";}
-function blankRec(key){return {station:key,date:lastDS.date||today(),shift:lastDS.shift||"",pp:"",hourly:[],ok:[],defects:{},downtime:"",reason:"",majorDefect:"",nextStops:"",fgDetails:""};}
+function blankRec(key){return {station:key,date:lastDS.date||today(),shift:lastDS.shift||"",pp:"",hourly:[],ok:[],defects:{},downtime:"",reason:"",hourlyDowntime:["","","","","","","",""],hourlyReasons:["","","","","","","",""],majorDefect:"",nextStops:"",fgDetails:""};}
 function iv(id,v,attrs){return "<input id=\""+id+"\" "+(attrs||"")+" value=\""+E(v)+"\">";}
 function formHtml(key,r){
   var isPre=key==="Pre EL",isFG=key==="FG CREDIT",s=BYKEY[key],editing=!!editId;
@@ -2351,14 +2400,17 @@ function formHtml(key,r){
     else h+="<label class=\"flbl\">Next Stage Stops"+iv("xr_next",r.nextStops)+"</label><label class=\"flbl pfull\">FG Credit Details<textarea id=\"xr_fgd\">"+E(r.fgDetails)+"</textarea></label>";
     h+="</div>";
   }
-  h+="<div class=\"act\"><button type=\"button\" class=\"btn pri\" data-act=\"xsave\">"+(editing?"Update Report":"Save Report")+"</button><button type=\"button\" class=\"btn sec\" data-act=\"xcopy\">Copy WhatsApp Report</button><button type=\"button\" class=\"btn\" data-act=\"xnew\">New Report</button><button type=\"button\" class=\"btn sec\" data-act=\"xxlsx\">Download Excel</button><button type=\"button\" class=\"btn sec\" data-act=\"xpdf\">Download PDF</button></div><div class=\"note\">Blank cells stay blank (never converted to zero). Editing a saved report updates that same report – no duplicate is created.</div></div></div>";
+  h+="<h3 class=\"ds\">Hourly Downtime Entry – All 8 Hours</h3><p class=\"note\">Enter downtime minutes and the reason for each hour. These details are saved with this report and included in the WhatsApp report and dashboard totals.</p><div class=\"tw\"><table><thead><tr><th>Hour</th><th>Downtime (min)</th><th>Reason / Cause</th></tr></thead><tbody>";
+  for(var dh=0;dh<8;dh++){h+="<tr><td class=\"l\">"+ordLbl(dh)+"</td><td>"+iv("xr_dt_h"+dh,(r.hourlyDowntime||[])[dh],"type=\"number\" min=\"0\" step=\"0.1\" inputmode=\"decimal\" placeholder=\"0\"")+"</td><td>"+iv("xr_rs_h"+dh,(r.hourlyReasons||[])[dh],"placeholder=\"Enter downtime reason\" style=\"min-width:190px;width:100%\"")+"</td></tr>";}
+  h+="</tbody><tfoot><tr class=\"t\"><td class=\"l\">TOTAL DOWNTIME</td><td id=\"xr_dt_total\">0 min</td><td>8-hour shift</td></tr></tfoot></table></div>";
+  h+="<h3 class=\"ds\">Live WhatsApp Preview</h3><div class=\"rep-box\"><div class=\"rep\" id=\"xr_prev\"></div></div><div class=\"act\"><button type=\"button\" class=\"btn pri\" data-act=\"xsave\">"+(editing?"Update Report":"Save Report")+"</button><button type=\"button\" class=\"btn sec\" data-act=\"xcopy\">Copy WhatsApp Report</button><button type=\"button\" class=\"btn\" data-act=\"xnew\">New Report</button><button type=\"button\" class=\"btn r\" data-act=\"xclear\">Clear</button><button type=\"button\" class=\"btn sec\" data-act=\"xxlsx\">Download Excel</button><button type=\"button\" class=\"btn sec\" data-act=\"xpdf\">Download PDF</button></div><div class=\"note\">Blank cells stay blank (never converted to zero). Editing a saved report updates that same report – no duplicate is created.</div></div></div>";
   return h;
 }
 function renderForm(key,rec){
-  var r=rec||blankRec(key);editId=rec?rec.id:null;
+  var r=rec||draftFor(key)||blankRec(key);editId=rec?rec.id:null;
   $x("extEditor").innerHTML=formHtml(key,r);formTotals();
 }
-function formTotals(){
+function formTotals0(){
   if(!curKey)return;
   if(curKey==="FG CREDIT"){var t=0;["aGrade","a2","a3","cGrade","rGrade","retest"].forEach(function(k){t+=N($x("fg_"+k)&&$x("fg_"+k).value)||0;});var e=$x("fg_total");if(e)e.textContent=t;return;}
   var pre=curKey==="Pre EL",th=null,tok=null,tng=null,okAny=false;
@@ -2368,6 +2420,7 @@ function formTotals(){
 }
 function readForm(){
   var key=curKey,r={id:editId||rid(),station:key,date:$x("xr_date").value,shift:$x("xr_shift").value,pp:$x("xr_pp").value.trim()};
+  r.hourlyDowntime=[];r.hourlyReasons=[];for(var di=0;di<8;di++){r.hourlyDowntime.push($x("xr_dt_h"+di)?$x("xr_dt_h"+di).value:"");r.hourlyReasons.push($x("xr_rs_h"+di)?$x("xr_rs_h"+di).value.trim():"");}
   if(key==="FG CREDIT"){["aGrade","a2","a3","cGrade","rGrade","retest","fgTotal"].forEach(function(k){var v=$x("fg_"+k).value;r[k]=v===""?"":Number(v);});
     r.total=S(["aGrade","a2","a3","cGrade","rGrade","retest"].map(function(k){return Number(r[k])||0;}));return r;}
   r.hourly=[];r.ok=[];for(var i=0;i<8;i++){r.hourly.push($x("xr_h"+i).value);r.ok.push(key==="Pre EL"?$x("xr_ok"+i).value:"");}
@@ -2386,15 +2439,15 @@ function saveExt(){
     r.updatedAt=new Date().toISOString();if(i>=0){r.createdAt=b[i].createdAt||r.updatedAt;b[i]=r;}else{r.createdAt=r.updatedAt;b.push(r);}
     if(!wr(XKEY,b))return;
     lastDS={date:r.date,shift:r.shift};setAllDefaults(r.date,r.shift,true);
-    toast((editId?"Report updated":"Report saved")+" – "+BYKEY[r.station].label);
-    renderForm(curKey,null);renderSaved();$x("savedPanel").scrollIntoView({block:"start"});
+    toast((editId?"Report updated":"Report saved")+" – "+BYKEY[r.station].label);if(window.SHPV_ack)window.SHPV_ack(BYKEY[r.station].label);
+    dropDraft(curKey);renderForm(curKey,null);renderSaved();$x("savedPanel").scrollIntoView({block:"start"});
   }
   if(dup)ask("A "+BYKEY[r.station].label+" report for "+D(r.date)+" Shift "+r.shift+(r.pp?" PP "+r.pp:"")+" already exists. Replace it?","REPLACE",commit);else commit();
 }
 function delExt(id){ask("Delete this report permanently? This cannot be undone.","DELETE",function(){wr(XKEY,extRecords().filter(function(x){return x.id!==id;}));toast("Report deleted");if(editId===id)renderForm(curKey,null);renderSaved();refresh();});}
 
 /* ---------- navigation ---------- */
-var nativePanels=[].slice.call(document.querySelectorAll(".wrap > .box:not(#shpvExt):not(#savedPanel)"));
+var nativePanels=[].slice.call(document.querySelectorAll(".wrap > .box:not(#shpvExt):not(#savedPanel):not(#cloudBox)"));
 function showNative(on){nativePanels.forEach(function(el){el.style.display=on?"":"none";});}
 function hideSub(){["extOverview","extDetail","extEditor","extSettings","extHistory"].forEach(function(id){$x(id).hidden=true;});}
 function setAllDefaults(d,s,force){if(allTouched&&!force)return;$x("allDate").value=d||today();$x("allShift").value=s||"";}
@@ -2426,21 +2479,6 @@ function openStation(key,rec){
 function showProd(){openStation(curKey||localStorage.getItem(LASTKEY)||ST[0].key);}
 
 /* ---------- Dashboard ---------- */
-function renderOverview(){
-  var rs=scopeReports(),sm=summary(rs),rows=sm.rows,by={};rows.forEach(function(r){by[r.s.sid]=r;});
-  var fg=by.fg,pre=by.pre,preOK=S(pre.list.map(function(r){return r.okTot||0;})),preNG=S(pre.list.map(function(r){return r.ngTot||0;})),preProd=S(pre.list.map(function(r){return r.okTot!==null?(r.total||0):0;}));
-  var allDT=S(rows.map(function(r){return r.dt;})),active=rows.filter(function(r){return r.list.length;}).length,f=fvals();
-  var k=[["Plant Target (FG)",f0(fg.tv.total),"","1 hr: "+f0(fg.tv.hourly)],["Final FG Output",f0(fg.actual),"k-ok","FG Credit only"],["Production Gap",f0(fg.gap),fg.gap>0?"k-warn":"k-ok",fg.gap>0?"Short of target":"Target met"],["Target Achievement",fg.ach.toFixed(1)+"%","",""],
-    ["Remaining Target",f0(Math.max(0,fg.gap)),"k-warn",""],["Overall Downtime",f0(allDT)+" min","k-warn","All stations"],["Pre EL OK",f0(preOK),"k-ok",""],["Pre EL NG",f0(preNG)+" / "+(preProd?(preNG/preProd*100).toFixed(2):"0.00")+"%","k-ng",""],["Active Stations",active+"/10","",sm.shifts+" shift(s) in view"]];
-  var h="<div class=\"note\" style=\"margin-bottom:8px\">Showing: <b>"+(f.date?D(f.date):"All dates")+"</b> · <b>"+(f.shift?"Shift "+f.shift:"All shifts")+"</b>"+(f.station?" · "+E(BYKEY[f.station].label):"")+(f.pp?" · PP “"+E(f.pp)+"”":"")+". Targets are per shift × "+sm.shifts+" shift(s) in view.</div>";
-  h+="<div class=\"kpis\">"+k.map(function(x){return "<div class=\"kpi "+x[2]+"\"><div class=\"l\">"+x[0]+"</div><div class=\"v\">"+x[1]+"</div><div class=\"u\">"+(x[3]||"&nbsp;")+"</div></div>";}).join("")+"</div>";
-  h+="<div class=\"ds\"><h3>Station-wise Plan vs Actual</h3><div class=\"tw\"><table><thead><tr><th>Station</th><th>1 Hr Target</th><th>Target</th><th>Actual</th><th>Gap</th><th>Achievement</th><th>Downtime</th><th>Status</th></tr></thead><tbody>"+
-   rows.map(function(r){var cls=r.status==="Target Achieved"?"ok":r.status==="Below Target"?"wn":r.status==="Stopped"?"ng":"mu";
-    return "<tr><td class=\"l\"><button type=\"button\" class=\"btn sec sm\" data-act=\"detail\" data-sid=\""+r.s.sid+"\">"+E(r.s.label)+"</button></td><td>"+f0(r.tv.hourly)+(r.tv.enabled?" <small>(1-hr)</small>":"")+"</td><td>"+f0(r.tv.total)+"</td><td><b>"+f0(r.actual)+"</b></td><td>"+f0(r.gap)+"</td><td><div class=\"pbar\"><i style=\"width:"+Math.min(100,r.ach)+"%\"></i></div>"+r.ach.toFixed(1)+"%</td><td>"+f0(r.dt)+" min</td><td><span class=\"st "+cls+"\">"+r.status+"</span></td></tr>";}).join("")+"</tbody></table></div></div>";
-  h+="<div class=\"act\"><button type=\"button\" class=\"btn ok\" data-act=\"copyAll\">Copy All Stations WhatsApp Report</button><button type=\"button\" class=\"btn sec\" data-act=\"xlsxAll\">Download Excel</button><button type=\"button\" class=\"btn sec\" data-act=\"pdfAll\">Download PDF</button></div>";
-  h+="<p class=\"note\">Plant output is taken from FG Credit only; sequential station outputs are shown individually and never added together. Data is stored in this browser on this device (LocalStorage + IndexedDB) – there is no shared server, so other devices do not update live. Use Save Backup / Load Backup to move data between devices.</p>";
-  setHtml($x("extOverview"),h);
-}
 function renderDetail(sid){
   var s=BYSID[sid]||ST[0];detailSid=s.sid;var rs=scopeReports(),sm=summary(rs),row=sm.rows.filter(function(r){return r.s.sid===s.sid;})[0];
   var list=row.list.slice().sort(function(a,b){return (a.date+a.shift).localeCompare(b.date+b.shift);}),n=list[list.length-1];
@@ -2527,7 +2565,7 @@ function doPdf(rs,name,title){
   L.push(pd("Station",26)+pd("Target",10)+pd("Actual",10)+pd("Gap",10)+pd("Ach %",9)+pd("Down(min)",11)+"Status");
   sm.rows.forEach(function(r){L.push(pd(r.s.label,26)+pd(Math.round(r.tv.total),10)+pd(r.actual,10)+pd(Math.round(r.gap),10)+pd(r.ach.toFixed(1),9)+pd(Math.round(r.dt),11)+r.status);});
   L.push("","=".repeat(100));
-  rs.slice().sort(function(a,b){return (a.date+a.shift+a.sid).localeCompare(b.date+b.shift+b.sid);}).forEach(function(n){waRec(n,{head:true}).replace(/\*/g,"").split("\n").forEach(function(l){L.push(l);});L.push("","-".repeat(100));});
+  rs.slice().sort(function(a,b){return (a.date+a.shift+a.sid).localeCompare(b.date+b.shift+b.sid);}).forEach(function(n){waStation(n).replace(/\*/g,"").split("\n").forEach(function(l){L.push(l);});L.push("","-".repeat(100));});
   try{saveBlob(new Blob([pdfBytes(L)],{type:"application/pdf"}),name+"_"+fileStamp()+".pdf");toast("PDF downloaded");}catch(e){toast("PDF export failed: "+e.message,true);}
 }
 function exportScope(){return view==="prod"?reports().filter(function(r){return r.key===curKey;}):scopeReports();}
@@ -2550,15 +2588,15 @@ document.querySelector(".wrap").addEventListener("click",function(e){
    case "xxlsx":doXlsx(exportScope(),"SHPV_"+BYKEY[curKey].sid+"_Reports");break;
    case "xpdf":doPdf(exportScope(),"SHPV_"+BYKEY[curKey].sid+"_Reports",BYKEY[curKey].label);break;
    case "xsave":saveExt();break;
-   case "xnew":renderForm(curKey,null);break;
-   case "xcopy":var r=readForm(),n=normExt(r);if(!hasContent(n)){toast("Nothing entered yet",true);break;}copyText(waRec(n,{head:true}));break;
+   case "xnew":dropDraft(curKey);renderForm(curKey,null);break;case "xclear":ask("Clear every value entered in this report form?","CLEAR",function(){dropDraft(curKey);renderForm(curKey,null);toast("Form cleared");});break;
+   case "xcopy":var r=readForm(),n=normExt(r);if(!hasContent(n)){toast("Nothing entered yet",true);break;}copyText(waStation(n));break;
    case "edit":var n1=findN(b.dataset.src,id);if(!n1)break;
     if(b.dataset.src==="x"){var rec=extRecords().filter(function(x){return x.id===id;})[0];renderForm(curKey,rec);window.scrollTo({top:$x("extEditor").getBoundingClientRect().top+window.scrollY-60});}
     else{loadSavedById(id);window.scrollTo({top:$x("mainTitle").getBoundingClientRect().top+window.scrollY-60});toast("Report loaded for editing – click Save Shift to update");}break;
    case "del":if(b.dataset.src==="x")delExt(id);else deleteSavedById(id);break;
-   case "copy":var n2=findN(b.dataset.src,id);if(n2)copyText(waRec(n2,{head:true}));break;
-   case "copyrec":var n3=findAny(id)||findNsrc(b.dataset.src,id);if(n3)copyText(waRec(n3,{head:true}));break;
-   case "hcopy":var n4=findAny(id);if(n4)copyText(waRec(n4,{head:true}));break;
+   case "copy":var n2=findN(b.dataset.src,id);if(n2)copyText(waStation(n2));break;
+   case "copyrec":var n3=findAny(id)||findNsrc(b.dataset.src,id);if(n3)copyText(waStation(n3));break;
+   case "hcopy":var n4=findAny(id);if(n4)copyText(waStation(n4));break;
    case "hedit":var n5=findAny(id);if(!n5)break;if(n5.src==="x"){openStation(n5.key,extRecords().filter(function(x){return x.id===id;})[0]);}else{openStation(n5.key);if(n5.src==="h")loadSavedById(id);}break;
    case "hdel":var n6=findAny(id);if(!n6)break;if(n6.src==="x")ask("Delete this "+n6.label+" report permanently?","DELETE",function(){wr(XKEY,extRecords().filter(function(x){return x.id!==id;}));toast("Report deleted");renderHistory();});
     else ask("Delete this saved "+n6.label+" report permanently?","DELETE",function(){wr(HKEY,readHist().filter(function(y){return y.id!==id;}));renderHist();toast("Report deleted");renderHistory();});break;
@@ -2572,7 +2610,7 @@ document.querySelector(".wrap").addEventListener("click",function(e){
 function findNsrc(src,id){return null;}
 $x("extSettings").addEventListener("input",function(e){var i=e.target.dataset&&e.target.dataset.i;if(i!==undefined)settingsCalc(i);});
 $x("extSettings").addEventListener("change",function(e){var i=e.target.dataset&&e.target.dataset.i;if(i!==undefined)settingsCalc(i);});
-$x("extEditor").addEventListener("input",function(e){if(/^(xr_h|xr_ok|fg_)/.test(e.target.id))formTotals();});
+["input","change"].forEach(function(ev){$x("extEditor").addEventListener(ev,function(){formTotals();saveDraft();});});
 ["sfDate","sfShift","sfPP"].forEach(function(id){$x(id).addEventListener("input",renderSaved);$x(id).addEventListener("change",renderSaved);});
 ["xfDate","xfShift","xfStation","xfPP"].forEach(function(id){$x(id).addEventListener("input",refresh);$x(id).addEventListener("change",refresh);});
 $x("allDate").addEventListener("change",function(){allTouched=true;});$x("allShift").addEventListener("change",function(){allTouched=true;});
@@ -2591,6 +2629,601 @@ window.SHPV_importExt=function(o){
 };
 window.addEventListener("storage",function(e){if(e.key===XKEY||e.key===TKEY||e.key===HKEY||Object.keys(STATION_KEYS).some(function(k){return STATION_KEYS[k]===e.key;}))refresh();});
 
+/* ==========================================================================
+   v3 MODULE: robust copy · common WhatsApp engine · Supabase realtime · control-center dashboard
+   ========================================================================== */
+var STRINGER_TRIM_TOTALS=false; /* true = old behaviour: Stringer copy omits the "Total NG Str" and "Downtime" lines shown in the preview */
+var SQL_SCHEMA=`-- =====================================================================
+-- SHPV Production Control Center - Supabase setup (v2, no-login workflow)
+-- Run ONCE: Supabase Dashboard > SQL Editor > New query > paste > Run.
+-- Safe to re-run (idempotent).
+-- =====================================================================
+
+-- 1) MAIN TABLE: one row per report / record --------------------------
+create table if not exists public.shpv_records (
+  rkey        text primary key
+                check (char_length(rkey) between 3 and 240),
+  kind        text not null
+                check (kind in ('cur','sav','bak','ext','tgt')),
+                -- cur = live working shift of a station | sav = saved shift (one per station/date/shift)
+                -- bak = automatic backup copy           | ext = Pre EL / Final EL / FG Credit report
+                -- tgt = target settings of a station
+  station     text not null default '' check (char_length(station) <= 60),
+  report_date date,
+  shift       text not null default '' check (shift in ('','A','B','C')),
+  pp          text not null default '' check (char_length(pp) <= 80),
+  payload     jsonb not null
+                check (jsonb_typeof(payload) = 'object' and octet_length(payload::text) <= 400000),
+  deleted     boolean not null default false,      -- SOFT delete: rows are never physically removed
+  deleted_at  timestamptz,
+  client_ts   bigint  not null default 0,          -- time of the user's edit (ms, server-aligned)
+  base_ver    integer not null default 0,          -- version the client based its edit on (stale-write guard)
+  version     integer not null default 1,          -- incremented by the server on every accepted write
+  updated_by  text    not null default '' check (char_length(updated_by) <= 64),
+  server_ts   timestamptz not null default clock_timestamp(),
+  created_at  timestamptz not null default now(),
+  constraint shpv_rkey_prefix  check (rkey like kind || '|%'),
+  constraint shpv_station_ok   check (
+    deleted or kind = 'tgt' or station in (
+      '1 – Glass Loading','Stringer & Bussing','2nd Glass loading','360° Visual inspection',
+      'Pre EL','Laminator','Auto framing','Testing','Final EL','FG CREDIT')
+  )
+);
+
+create index if not exists shpv_records_server_ts on public.shpv_records (server_ts);
+create index if not exists shpv_records_lookup    on public.shpv_records (report_date, shift, station);
+
+-- 2) WRITE GUARD TRIGGER ---------------------------------------------
+--    * assigns version + server time
+--    * REJECTS (silently skips) any update that was based on an older version
+--      => an old / offline device can never overwrite newer data
+--    * a delete keeps the old payload so it can be restored
+create or replace function public.shpv_before_write() returns trigger
+language plpgsql as $$
+begin
+  if tg_op = 'INSERT' then
+    new.version   := 1;
+    new.server_ts := clock_timestamp();
+    new.created_at := now();
+    if new.deleted then new.deleted_at := now(); end if;
+    return new;
+  end if;
+
+  -- UPDATE (also reached by INSERT ... ON CONFLICT DO UPDATE)
+  if new.base_ver is distinct from old.version then
+    return null;                         -- stale write: skipped, client will re-read and merge
+  end if;
+  new.version    := old.version + 1;
+  new.server_ts  := clock_timestamp();
+  new.created_at := old.created_at;
+  new.rkey       := old.rkey;
+  new.kind       := old.kind;
+  if new.deleted then
+    new.payload     := old.payload;      -- keep the data so the delete is recoverable
+    new.station     := old.station;
+    new.report_date := old.report_date;
+    new.shift       := old.shift;
+    new.pp          := old.pp;
+    new.deleted_at  := coalesce(old.deleted_at, now());
+  else
+    new.deleted_at  := null;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists shpv_before_write on public.shpv_records;
+create trigger shpv_before_write
+  before insert or update on public.shpv_records
+  for each row execute function public.shpv_before_write();
+
+-- 3) HISTORY (automatic server-side backup of every overwritten version) -
+create table if not exists public.shpv_record_history (
+  id          bigserial primary key,
+  rkey        text not null,
+  version     integer,
+  payload     jsonb,
+  deleted     boolean,
+  client_ts   bigint,
+  updated_by  text,
+  archived_at timestamptz not null default now()
+);
+create index if not exists shpv_hist_rkey on public.shpv_record_history (rkey, archived_at desc);
+
+-- keeps the previous version on every change (throttled to 1 per record per 5 minutes while
+-- editing; ALWAYS kept when a record is deleted/restored)
+create or replace function public.shpv_archive() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.deleted is distinct from old.deleted
+     or not exists (select 1 from public.shpv_record_history h
+                    where h.rkey = old.rkey and h.archived_at > now() - interval '5 minutes') then
+    insert into public.shpv_record_history (rkey, version, payload, deleted, client_ts, updated_by)
+    values (old.rkey, old.version, old.payload, old.deleted, old.client_ts, old.updated_by);
+  end if;
+  return null;
+end $$;
+
+drop trigger if exists shpv_archive on public.shpv_records;
+create trigger shpv_archive
+  after update on public.shpv_records
+  for each row execute function public.shpv_archive();
+
+-- 4) ROW LEVEL SECURITY (public, no-login workflow) -------------------
+--    anon may READ, INSERT and UPDATE. There is NO delete policy and NO delete grant,
+--    so the website can never physically remove a row (deletes are soft deletes).
+alter table public.shpv_records        enable row level security;
+alter table public.shpv_record_history enable row level security;
+
+drop policy if exists shpv_anon_all     on public.shpv_records;      -- policy of the old v1 schema (if any)
+drop policy if exists shpv_select       on public.shpv_records;
+drop policy if exists shpv_insert       on public.shpv_records;
+drop policy if exists shpv_update       on public.shpv_records;
+drop policy if exists shpv_hist_select  on public.shpv_record_history;
+
+create policy shpv_select on public.shpv_records for select to anon, authenticated using (true);
+create policy shpv_insert on public.shpv_records for insert to anon, authenticated with check (true);
+create policy shpv_update on public.shpv_records for update to anon, authenticated using (true) with check (true);
+create policy shpv_hist_select on public.shpv_record_history for select to anon, authenticated using (true);
+
+revoke all on public.shpv_records        from anon, authenticated;
+revoke all on public.shpv_record_history from anon, authenticated;
+grant select, insert, update on public.shpv_records        to anon, authenticated;
+grant select                 on public.shpv_record_history to anon, authenticated;
+
+-- 5) REALTIME ---------------------------------------------------------
+alter table public.shpv_records replica identity full;
+do $$ begin
+  alter publication supabase_realtime add table public.shpv_records;
+exception when duplicate_object then null;
+end $$;
+
+-- 6) OPTIONAL: import data from the OLD v1 table (public.shpv_reports) if you used it before
+do $$
+begin
+  if to_regclass('public.shpv_reports') is not null then
+    execute $q$
+      insert into public.shpv_records (rkey, kind, station, report_date, shift, pp, payload, client_ts, updated_by)
+      select case when source = 'n' then 'sav|' || station || '|' || report_date || '|' || shift
+                  else 'ext|' || station || '|' || report_date || '|' || shift || '|' || pp end,
+             case when source = 'n' then 'sav' else 'ext' end,
+             station, report_date, shift, left(pp, 80), payload, coalesce(client_ts, 0), 'import-v1'
+      from public.shpv_reports
+      where shift in ('A','B','C') and jsonb_typeof(payload) = 'object'
+      on conflict (rkey) do nothing
+    $q$;
+  end if;
+end $$;
+
+-- =====================================================================
+-- ADMIN HELPERS (run manually in the SQL Editor when needed)
+-- ---------------------------------------------------------------------
+-- See everything that was deleted:
+--   select rkey, station, report_date, shift, pp, deleted_at from public.shpv_records where deleted order by deleted_at desc;
+-- Restore a deleted record manually:
+--   update public.shpv_records set deleted = false, base_ver = version, client_ts = (extract(epoch from now())*1000)::bigint where rkey = '...';
+-- Look at older versions of a record:
+--   select version, archived_at, payload from public.shpv_record_history where rkey = '...' order by archived_at desc;
+-- =====================================================================
+`;
+var lastCopy="";
+
+/* ---------- reliable clipboard (user-click triggered) ---------- */
+function legacyCopy(t){
+  var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.setAttribute("aria-hidden","true");
+  a.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0";
+  document.body.appendChild(a);var ok=false;
+  try{a.focus({preventScroll:true});a.select();a.setSelectionRange(0,t.length);ok=document.execCommand("copy");}catch(e){ok=false;}
+  a.remove();return ok;
+}
+function manualCopy(t){var a=$x("copyFbText");a.value=t;$x("copyFb").hidden=false;try{a.focus();a.select();a.setSelectionRange(0,t.length);}catch(e){}}
+function copyText(t,okMsg){
+  t=String(t==null?"":t).replace(/\r\n?/g,"\n");
+  if(!t.trim()){toast("Nothing to copy - the report is blank",true);return Promise.resolve(false);}
+  function ok(){lastCopy=t;toast(okMsg||"WhatsApp report copied - paste it in WhatsApp");return true;}
+  function fail(){manualCopy(t);toast("Automatic copy blocked - text is selected, press COPY",true);return false;}
+  if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){
+    try{return navigator.clipboard.writeText(t).then(ok,function(){return legacyCopy(t)?ok():fail();});}catch(e){}
+  }
+  return Promise.resolve(legacyCopy(t)?ok():fail());
+}
+$x("copyFbClose").addEventListener("click",function(){$x("copyFb").hidden=true;});
+$x("copyFbGo").addEventListener("click",function(){var t=$x("copyFbText").value;if(legacyCopy(t)){lastCopy=t;$x("copyFb").hidden=true;toast("WhatsApp report copied - paste it in WhatsApp");}else toast("Copy still blocked - long-press the selected text and choose Copy",true);});
+
+/* ---------- common WhatsApp engine ---------- */
+function finalText(stn,t){
+  if(STRINGER_TRIM_TOTALS&&stn==="Stringer & Bussing")t=t.replace(/\n\n\*Total NG Str : [^\n]*/,"").replace(/\n\n\*Downtime \(min\) : [^\n]*\n\*Overall Downtime : [^\n]*/,"");
+  return t;
+}
+/* Exact station format for any saved native report: render the saved state through the station's own
+   report builder (same code as the live preview), then restore the form that was on screen. */
+function nativeWA(st){
+  var key=st.station||"Stringer & Bussing";if(!STATION_KEYS[key])return null;
+  var s0=$("stn").value,cur=getCurrentShiftData(),out=null;
+  try{st.station=key;$("stn").value=key;buildStationUI();restoreCurrentShiftData(st);updateCalculations();out=finalText(key,reportText);}
+  catch(e){out=null;}
+  finally{try{$("stn").value=s0;buildStationUI();restoreCurrentShiftData(cur);updateCalculations();}catch(e2){}}
+  return out;
+}
+function waStation(n){
+  if(n.raw){var t=nativeWA(JSON.parse(JSON.stringify(n.raw)));if(t&&t.trim())return t;}
+  return waRec(n,{head:true});
+}
+function waAll(date,shift){
+  var rs=reports(),L=["*SHPV - ALL STATIONS PRODUCTION REPORT*","Date : "+(date?D(date):"All dates"),"Shift : "+(shift||"All shifts"),""],g={a:0,a2:0,a3:0,c:0,r:0,rt:0,tot:0,fg:0},fgAny=false,miss=[];
+  ST.forEach(function(s,i){
+    var list=rs.filter(function(r){return r.key===s.key&&(!date||r.date===date)&&(!shift||r.shift===shift);}).sort(function(a,b){return (a.date+a.shift).localeCompare(b.date+b.shift);});
+    L.push("-----------------------","*"+(i+1)+". "+s.label+"*");
+    if(!list.length){L.push("No Report Entered","");miss.push(s.label);return;}
+    list.forEach(function(n,j){
+      if(j)L.push("- - - - - - - -");
+      L.push(n.raw?waStation(n):waRec(n,{showDS:true}));
+      if(n.fg){fgAny=true;["a","a2","a3","c","r","rt"].forEach(function(k){g[k]+=n.fg[k]||0;});g.tot+=n.fg.total||0;g.fg+=n.fg.fgTotal||0;}
+    });
+    L.push("");
+  });
+  L.push("-----------------------","*FG CREDIT SUMMARY*");
+  if(fgAny)L.push("A Grade : "+g.a,"A2 Grade : "+g.a2,"A3 Grade (Non Safety) : "+g.a3,"C Grade (Safety) : "+g.c,"R Grade Modules : "+g.r,"Retest Modules : "+g.rt,"*Total Modules : "+g.tot+"*","*FINAL PLANT OUTPUT (FG Total) : "+g.fg+" modules*");
+  else L.push("No Report Entered");
+  if(miss.length)L.push("","Stations without report : "+miss.join(", "));
+  return L.join("\n");
+}
+
+/* ---------- Pre EL / Final EL / FG Credit form: live preview + drafts | hourly downtime upgrade ---------- */
+var DKEY="shpv_ext_drafts_v1";
+function draftFor(key){var d=rd(DKEY,{});return d&&d[key]?d[key]:null;}
+function saveDraft(){if(!curKey||BYKEY[curKey].native||editId||!$x("xr_date"))return;var d=rd(DKEY,{});if(!d||typeof d!=="object")d={};d[curKey]=readForm();wr(DKEY,d);}
+function dropDraft(key){var d=rd(DKEY,{});if(d&&d[key]){delete d[key];wr(DKEY,d);}}
+function formTotals(){
+  formTotals0();var e=$x("xr_prev");if(!e)return;
+  var n=normExt(readForm()),dt=$x("xr_dt_total");if(dt)dt.textContent=f2((n.hourlyDowntime||[]).reduce(function(a,v){return a+(N(v)||0);},0))+" min";
+  e.textContent=hasContent(n)?waRec(n,{head:true}):"(report preview appears here as you enter data)";
+}
+
+/* ---------- SHPV LIVE SYNC v2: record-level, versioned, offline-safe (REST + Realtime websocket, no library) ---------- */
+var CKEY="shpv_cloud_cfg",SYNCKEY="shpv_sync_v2",DIRTYKEY="shpv_dirty_v2",CONFKEY="shpv_conflicts_v2",DEVKEY="shpv_device_v2",TBL="shpv_records";
+var KINDS={cur:1,sav:1,bak:1,ext:1,tgt:1};
+var DEV=rd(DEVKEY,null);if(!DEV){DEV="dev-"+rid();try{localStorage.setItem(DEVKEY,JSON.stringify(DEV));}catch(e){}}
+var SY=rd(SYNCKEY,null);if(!SY||typeof SY!=="object"||!SY.synced)SY={synced:{},cursor:"",url:""};
+var DIRTY=rd(DIRTYKEY,null);if(!DIRTY||typeof DIRTY!=="object")DIRTY={};
+var BAD={},LOC={},byStore={},storeDirty={},WK={},OKSTN={},OKTGT={};
+var cloudErr="",netBad=false,wsOK=false,wsMsg="",lastOK=0,lastPull=0,offset=0,intentUntil=0,cloudT=null,rtT=null,cloudBusy=false,cloudAgain=false,cloudP=null,forcePull=false,inited=false,started=false;
+Object.keys(STATION_KEYS).forEach(function(s){WK[STATION_KEYS[s]]={t:"cur",s:s};});WK[HKEY]={t:"hist"};WK[XKEY]={t:"ext"};WK[TKEY]={t:"tgt"};
+ST.forEach(function(s){OKSTN[s.key]=1;OKTGT[s.tkey]=1;});
+var _si=Storage.prototype.setItem,_ri=Storage.prototype.removeItem;
+Storage.prototype.setItem=function(k){var r=_si.apply(this,arguments);if(WK[k]&&this===window.localStorage)storeChanged(k);return r;};
+Storage.prototype.removeItem=function(k){var r=_ri.apply(this,arguments);if(WK[k]&&this===window.localStorage)storeChanged(k);return r;};
+function storeChanged(k){storeDirty[k]=1;cloudDirty();}
+window.addEventListener("storage",function(e){if(e.key&&WK[e.key]){storeDirty[e.key]=1;cloudDirty();}});
+
+/* ----- helpers ----- */
+function cfg(){var c=rd(CKEY,null);if(c&&c.url&&c.key)return c;var k=window.SHPV_CONFIG||{};return k.url&&k.anonKey?{url:k.url,key:k.anonKey}:null;}
+function clone(o){return o===undefined?undefined:JSON.parse(JSON.stringify(o));}
+function isObj(o){return o&&typeof o==="object"&&!Array.isArray(o);}
+function canon(o){if(o===null||typeof o!=="object")return JSON.stringify(o===undefined?null:o);if(Array.isArray(o))return "["+o.map(canon).join(",")+"]";
+  return "{"+Object.keys(o).filter(function(x){return o[x]!==undefined;}).sort().map(function(x){return JSON.stringify(x)+":"+canon(o[x]);}).join(",")+"}";}
+function hsh(s){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
+function safeParse(s){try{return s?JSON.parse(s):null;}catch(e){return null;}}
+function curHash(p){var c=clone(p);delete c.savedAt;if(isObj(c.downtime))delete c.downtime.hour;return hsh(canon(c));}
+function entryHash(x){var c=clone(x);delete c.savedAt;if(isObj(c.state)){delete c.state.savedAt;if(isObj(c.state.downtime))delete c.state.downtime.hour;}return hsh(canon(c));}
+function extHash(r){var c=clone(r);delete c.updatedAt;delete c.createdAt;return hsh(canon(c));}
+function hashOf(kind,p){if(kind==="cur")return curHash(p);if(kind==="sav"||kind==="bak")return entryHash(p);if(kind==="ext")return extHash(p);return hsh(canon(p));}
+function sanitize(o,d){d=d||0;if(d>8)return null;if(typeof o==="string")return (o.length>4000?o.slice(0,4000):o).replace(/[<>]/g,function(c){return c==="<"?"\u2039":"\u203a";});
+  if(Array.isArray(o))return o.slice(0,200).map(function(x){return sanitize(x,d+1);});
+  if(o&&typeof o==="object"){var out={};Object.keys(o).slice(0,300).forEach(function(k){if(k==="__proto__"||k==="constructor"||k==="prototype")return;out[k]=sanitize(o[k],d+1);});return out;}return o;}
+function merge3(base,mine,theirs){
+  if(isObj(mine)&&isObj(theirs)){var b=isObj(base)?base:{},out={},keys={};Object.keys(mine).concat(Object.keys(theirs)).forEach(function(k){keys[k]=1;});
+    Object.keys(keys).forEach(function(k){var v=merge3(b[k],mine[k],theirs[k]);if(v!==undefined)out[k]=v;});return out;}
+  if(Array.isArray(mine)&&Array.isArray(theirs)){var ba=Array.isArray(base)?base:[],n=Math.max(mine.length,theirs.length),o=[];for(var i=0;i<n;i++)o[i]=merge3(ba[i],mine[i],theirs[i]);return o;}
+  var cm=canon(mine),ct=canon(theirs);if(cm===ct)return mine;
+  if(base!==undefined){var cb=canon(base);if(cm===cb)return theirs;if(ct===cb)return mine;}
+  return mine; /* both changed the same value: my newer edit wins */
+}
+function hkey(x){var st=x.state||{},stn=st.station||"Stringer & Bussing",d=iso(st.date||x.date||""),sh=st.shift||x.shift||"";
+  if(!x.tag&&d&&/^[ABC]$/.test(sh))return "sav|"+stn+"|"+d+"|"+sh;return "bak|"+x.id;}
+function extKey(r){if(!r||!r.date||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!/^[ABC]$/.test(r.shift||"")||!OKSTN[r.station]||BYKEY[r.station].native)return "";
+  return "ext|"+r.station+"|"+r.date+"|"+r.shift+"|"+String(r.pp||"").trim().slice(0,80);}
+
+/* ----- scan local stores into records ----- */
+function scanStore(k){
+  var out={},w=WK[k],raw=null;try{raw=localStorage.getItem(k);}catch(e){}
+  var o=safeParse(raw);
+  if(w.t==="cur"){
+    if(isObj(o)){var rk="cur|"+w.s;if(hasData(o)||SY.synced[rk]){var p=o.station?o:Object.assign({},o,{station:w.s});
+      out[rk]={rkey:rk,kind:"cur",station:w.s,date:iso(p.date||""),shift:/^[ABC]$/.test(p.shift||"")?p.shift:"",pp:"",payload:p,h:curHash(p),tm:Date.parse(p.savedAt)||0};}}
+  }else if(w.t==="hist"){
+    if(Array.isArray(o))o.forEach(function(x){
+      if(!isObj(x)||!isObj(x.state)||!x.id)return;var rk=hkey(x),st=x.state,stn=st.station||"Stringer & Bussing";if(!OKSTN[stn])return;
+      var tm=Date.parse(x.savedAt||st.savedAt)||0;if(out[rk]&&out[rk].tm>=tm)return;var sh=st.shift||x.shift||"";
+      out[rk]={rkey:rk,kind:rk.slice(0,3),station:stn,date:iso(st.date||x.date||"")||"",shift:/^[ABC]$/.test(sh)?sh:"",pp:"",payload:x,h:entryHash(x),tm:tm};});
+  }else if(w.t==="ext"){
+    if(Array.isArray(o))o.forEach(function(r){var rk=extKey(r);if(!rk||!r.id)return;var tm=Date.parse(r.updatedAt)||0;if(out[rk]&&out[rk].tm>=tm)return;
+      out[rk]={rkey:rk,kind:"ext",station:r.station,date:r.date,shift:r.shift,pp:String(r.pp||"").trim().slice(0,80),payload:r,h:extHash(r),tm:tm};});
+  }else if(w.t==="tgt"){
+    if(isObj(o))Object.keys(o).forEach(function(n){if(!OKTGT[n]||!isObj(o[n]))return;var rk="tgt|"+n;out[rk]={rkey:rk,kind:"tgt",station:n,date:"",shift:"",pp:"",payload:o[n],h:hsh(canon(o[n])),tm:0};});
+  }
+  return out;
+}
+function loadStores(all){
+  Object.keys(WK).forEach(function(k){if(all||storeDirty[k]||!byStore[k])byStore[k]=scanStore(k);});storeDirty={};
+  LOC={};Object.keys(byStore).forEach(function(k){var m=byStore[k];Object.keys(m).forEach(function(r){LOC[r]=m[r];});});
+}
+function stampDirty(l){var d=DIRTY[l.rkey];if(!d||d.h!==l.h)DIRTY[l.rkey]={h:l.h,t:l.tm?l.tm+offset:(SY.synced[l.rkey]?Date.now()+offset:0)};}
+function pendingSets(){
+  var up=[],del=[],S0=SY.synced;
+  Object.keys(LOC).forEach(function(k){var l=LOC[k],s=S0[k];if(!s||s.h!==l.h){stampDirty(l);up.push(l);}});
+  Object.keys(S0).forEach(function(k){var s=S0[k];if(s.h==="DEL"||LOC[k]||k.indexOf("cur|")===0)return;if(!DIRTY[k]||DIRTY[k].h!=="DEL")DIRTY[k]={h:"DEL",t:Date.now()+offset};del.push(k);});
+  if(del.length>2&&Date.now()>intentUntil){ /* many records vanished without a confirmed delete: treat as local data loss and restore from cloud */
+    del.forEach(function(k){delete S0[k];delete DIRTY[k];});SY.cursor="";forcePull=true;del=[];}
+  return {up:up,del:del};
+}
+function pendingCount(){if(!cfg())return 0;var n=0;Object.keys(LOC).forEach(function(k){var s=SY.synced[k],l=LOC[k];if((!s||s.h!==l.h)&&!(BAD[k]&&BAD[k].h===l.h))n++;});
+  Object.keys(SY.synced).forEach(function(k){var s=SY.synced[k];if(s.h!=="DEL"&&!LOC[k]&&k.indexOf("cur|")!==0)n++;});return n;}
+function badCount(){var n=0;Object.keys(BAD).forEach(function(k){if(LOC[k]&&LOC[k].h===BAD[k].h)n++;});return n;}
+function persist(){try{_si.call(localStorage,SYNCKEY,JSON.stringify(SY));_si.call(localStorage,DIRTYKEY,JSON.stringify(DIRTY));}catch(e){}}
+
+/* ----- REST ----- */
+async function api(path,opt){
+  var c=cfg();opt=opt||{};var h={apikey:c.key,"Content-Type":"application/json"};if(/^eyJ/.test(c.key))h.Authorization="Bearer "+c.key;
+  opt.headers=Object.assign(h,opt.headers||{});var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},25000);if(ctl)opt.signal=ctl.signal;
+  var res;try{res=await fetch(c.url.replace(/\/+$/,"")+"/rest/v1/"+path,opt);}catch(e){clearTimeout(tm);var er=new Error("Network unreachable");er.net=true;throw er;}
+  clearTimeout(tm);
+  if(!res.ok){var t=await res.text();var er2=new Error(res.status+" "+t.slice(0,200));er2.status=res.status;er2.body=t;throw er2;}
+  var tx=res.status===204?"":await res.text();return tx?JSON.parse(tx):null;
+}
+function friendly(e){var s=e.status,b=String(e.body||e.message||"");
+  if(s===404||/PGRST20[0-9]|does not exist|schema cache/i.test(b))return "Database table missing - run supabase_setup.sql in Supabase SQL Editor";
+  if(s===401||s===403||/permission denied|row-level security|JWT|apikey/i.test(b))return "Cloud rejected the key or security policy - check URL, anon key and run supabase_setup.sql ("+s+")";
+  return String(e.message||e).slice(0,160);}
+function rowFor(l){
+  if(l.kind==="tgt"?!OKTGT[l.station]:!OKSTN[l.station])return null;var j=JSON.stringify(l.payload);if(!j||j.length>350000)return null;
+  var s=SY.synced[l.rkey],d=DIRTY[l.rkey];
+  return {rkey:l.rkey,kind:l.kind,station:l.station,report_date:/^\d{4}-\d{2}-\d{2}$/.test(l.date||"")?l.date:null,shift:l.shift||"",pp:l.pp||"",payload:l.payload,deleted:false,client_ts:Math.max(0,Math.round(d?d.t:0)),base_ver:s?s.v:0,updated_by:DEV};}
+function rowDel(k){var s=SY.synced[k];if(!s||!s.st)return null;var d=DIRTY[k];
+  return {rkey:k,kind:k.split("|")[0],station:s.st,report_date:null,shift:"",pp:"",payload:{},deleted:true,client_ts:Math.max(0,Math.round(d?d.t:Date.now()+offset)),base_ver:s.v,updated_by:DEV};}
+function confirmRow(g,m){
+  if(!m)return;var s={v:g.version,h:m.h,ts:g.client_ts,st:m.l?m.l.station:(SY.synced[g.rkey]||{}).st||""};
+  if(m.l&&(m.l.kind==="cur"||m.l.kind==="tgt"))s.p=clone(m.l.payload);SY.synced[g.rkey]=s;
+  if(DIRTY[g.rkey]&&DIRTY[g.rkey].h===m.h)delete DIRTY[g.rkey];delete BAD[g.rkey];
+  if(g.server_ts){var o=Date.parse(g.server_ts)-Date.now();if(isFinite(o)&&Math.abs(o)<864e5)offset=o;}
+}
+async function postRows(chunk,meta){
+  try{return (await api(TBL+"?on_conflict=rkey&select=rkey,version,client_ts,deleted,server_ts",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify(chunk)}))||[];}
+  catch(e){
+    if(!e.net&&e.status>=400&&e.status<500&&[401,403,404,429].indexOf(e.status)<0){
+      if(chunk.length===1){var k=chunk[0].rkey;BAD[k]={h:meta[k]?meta[k].h:"?",m:String(e.message).slice(0,140)};return [];}
+      var res=[];for(var i=0;i<chunk.length;i++)res=res.concat(await postRows([chunk[i]],meta));return res;}
+    throw e;}
+}
+async function push(){
+  var P=pendingSets(),rows=[],meta={},out={sent:0,rejected:[]};
+  P.up.forEach(function(l){var b=BAD[l.rkey];if(b&&b.h===l.h)return;var rw=rowFor(l);if(!rw){BAD[l.rkey]={h:l.h,m:"invalid station or too large"};return;}rows.push(rw);meta[l.rkey]={h:l.h,l:l};});
+  P.del.forEach(function(k){var rw=rowDel(k);if(rw){rows.push(rw);meta[k]={h:"DEL"};}else delete SY.synced[k];});
+  for(var i=0;i<rows.length;i+=40){
+    var chunk=rows.slice(i,i+40),got=await postRows(chunk,meta),ok={};
+    got.forEach(function(g){ok[g.rkey]=1;confirmRow(g,meta[g.rkey]);});
+    chunk.forEach(function(rw){if(!ok[rw.rkey]&&!BAD[rw.rkey])out.rejected.push(rw.rkey);});out.sent+=got.length;}
+  return out;
+}
+
+/* ----- apply cloud rows to local storage ----- */
+function putLS(k,v,touched){try{_si.call(localStorage,k,JSON.stringify(v));}catch(e){toast("Storage full - synced data could not be saved on this device",true);}touched[k]=1;}
+function lsRaw(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}}
+function writeLocal(kind,rkey,station,p,ui,touched){
+  if(kind==="cur"){if(!STATION_KEYS[station]||!p)return;putLS(STATION_KEYS[station],p,touched);ui.cur[station]=1;}
+  else if(kind==="tgt"){var t=lsRaw(TKEY);if(!isObj(t))t={};if(p)t[station]=p;else delete t[station];putLS(TKEY,t,touched);ui.tgt=1;}
+  else if(kind==="sav"||kind==="bak"){var a=lsRaw(HKEY);if(!Array.isArray(a))a=[];
+    a=a.filter(function(x){return !(isObj(x)&&isObj(x.state)&&hkey(x)===rkey)&&!(p&&x&&x.id===p.id);});if(p)a.unshift(p);putLS(HKEY,a,touched);ui.hist=1;}
+  else if(kind==="ext"){var e=lsRaw(XKEY);if(!Array.isArray(e))e=[];
+    e=e.filter(function(x){return !(x&&((p&&x.id===p.id)||extKey(x)===rkey));});if(p)e.push(p);putLS(XKEY,e,touched);ui.ext=1;}
+}
+function backupConflict(l,why){
+  var a=rd(CONFKEY,[]);if(!Array.isArray(a))a=[];a.unshift({t:new Date().toISOString(),k:l.rkey,why:why,payload:l.payload});wr(CONFKEY,a.slice(0,40));
+  toast("Another device changed "+(l.station||l.rkey)+" - your older version was kept in Conflict backups",true);}
+function handleRow(r,ui,applied,touched){
+  if(!r||!r.rkey||!KINDS[r.kind])return;var k=r.rkey,s=SY.synced[k],l=LOC[k];if(s&&s.v>=r.version)return;
+  var pendUp=!!(l&&(!s||s.h!==l.h)),pendDel=!!(!l&&s&&s.h!=="DEL"&&k.indexOf("cur|")!==0),mt=DIRTY[k]?DIRTY[k].t:0;
+  var rp=r.deleted?null:sanitize(r.payload),keep=(r.kind==="cur"||r.kind==="tgt")&&rp?clone(rp):undefined;
+  function meta(h){return {v:r.version,h:h,ts:r.client_ts,st:r.station,p:keep};}
+  function takeRemote(){writeLocal(r.kind,k,r.station,rp,ui,touched);SY.synced[k]=meta("");applied.push({k:k});}
+  if(!pendUp&&!pendDel){takeRemote();return;}
+  if(pendUp){
+    if(r.deleted){if(mt>=r.client_ts){SY.synced[k]=meta("DEL");return;}backupConflict(l,"deleted elsewhere");takeRemote();return;}
+    if(hashOf(r.kind,rp)===l.h){SY.synced[k]=meta(l.h);return;}
+    if((r.kind==="cur"||r.kind==="tgt")&&s&&s.p){var m=clone(merge3(s.p,l.payload,rp));writeLocal(r.kind,k,r.station,m,ui,touched);SY.synced[k]=meta("");applied.push({k:k,merged:true,rh:hashOf(r.kind,rp)});return;}
+    if(mt>=r.client_ts){SY.synced[k]=meta("~");return;}
+    backupConflict(l,"older than a newer cloud version");takeRemote();return;}
+  if(pendDel){
+    if(r.deleted){SY.synced[k]=meta("DEL");return;}
+    if(mt>=r.client_ts){SY.synced[k]=meta("~");return;}
+    takeRemote();}
+}
+function reloadOpenForm(){try{var hr=$("hr").selectedIndex,st=loadStationData(curStn());if(st){restoreCurrentShiftData(st);$("hr").selectedIndex=hr;updateCalculations();}}catch(e){}}
+function processRows(rows){
+  var ui={cur:{},hist:0,ext:0,tgt:0},applied=[],touched={};loadStores(false);pendingSets();
+  rows.forEach(function(r){try{handleRow(r,ui,applied,touched);}catch(e){console.error("sync row",e);}});
+  Object.keys(touched).forEach(function(k){storeDirty[k]=1;});loadStores(false);
+  applied.forEach(function(a){var s=SY.synced[a.k];if(!s)return;
+    if(a.merged){s.h=a.rh;DIRTY[a.k]={h:LOC[a.k]?LOC[a.k].h:"",t:Date.now()+offset};}else s.h=LOC[a.k]?LOC[a.k].h:"DEL";});
+  if(applied.length){
+    if(ui.hist)try{renderHist();}catch(e){}
+    var cs=null;try{cs=curStn();}catch(e){}if(cs&&ui.cur[cs])reloadOpenForm();
+    refresh();}
+  return applied.length;
+}
+async function pull(){
+  var since=SY.cursor?new Date(Math.max(0,Date.parse(SY.cursor)-3000)).toISOString():"",from=since,max=SY.cursor,all=[],first=!SY.cursor;
+  for(var guard=0;guard<200;guard++){
+    var q="select=*&order=server_ts.asc&limit=500"+(from?"&server_ts=gt."+encodeURIComponent(from):"")+(first?"&deleted=eq.false":"");
+    var rows=await api(TBL+"?"+q)||[];all=all.concat(rows);
+    rows.forEach(function(r){if(!max||Date.parse(r.server_ts)>Date.parse(max))max=r.server_ts;});
+    if(rows.length<500)break;from=rows[rows.length-1].server_ts;}
+  processRows(all);SY.cursor=max||SY.cursor||"";lastPull=Date.now();
+}
+async function pullKeys(keys){
+  for(var i=0;i<keys.length;i+=20){var part=keys.slice(i,i+20).map(function(k){return '"'+k.replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'"';}).join(",");
+    processRows(await api(TBL+"?select=*&rkey=in."+encodeURIComponent("("+part+")"))||[]);}
+}
+async function runSync(){
+  var firstRun=!inited;inited=true;loadStores(firstRun);pendingSets();
+  if(forcePull||!SY.cursor||!wsOK||Date.now()-lastPull>60000){forcePull=false;await pull();}
+  var res=null;
+  for(var round=0;round<4;round++){loadStores(false);res=await push();if(!res.rejected.length)break;await pullKeys(res.rejected);}
+  netBad=false;lastOK=Date.now();
+  var b=badCount();cloudErr=b?b+" record(s) rejected by the database: "+Object.keys(BAD).map(function(k){return BAD[k].m;})[0]:"";
+}
+function handleErr(e){if(e&&e.net){netBad=true;}else{netBad=false;cloudErr=friendly(e||{});console.error("sync",e);}}
+function cloudSync(){
+  if(!cfg()){renderStatus();return Promise.resolve();}
+  if(cloudBusy){cloudAgain=true;return cloudP;}
+  cloudBusy=true;renderStatus();
+  cloudP=runSync().catch(handleErr).then(function(){cloudBusy=false;persist();renderStatus();if(cloudAgain){cloudAgain=false;cloudDirty();}});
+  return cloudP;
+}
+function cloudDirty(){if(!cfg()){cloudStatus();return;}clearTimeout(cloudT);cloudT=setTimeout(function(){cloudSync();},600);renderStatus();}
+
+/* ----- status (LIVE / SYNCING / OFFLINE / ERROR) ----- */
+function syncInfo(){var c=cfg(),pc=pendingCount(),st;
+  if(!c)st="LOCAL";else if(!navigator.onLine||netBad)st="OFFLINE";else if(cloudErr)st="ERROR";else if(cloudBusy||pc>0)st="SYNCING";else st=wsOK?"LIVE":(lastOK?"CONNECTED":"SYNCING");
+  return {state:st,pending:pc,lastOK:lastOK,ws:wsOK,err:cloudErr,bad:badCount()};}
+function renderStatus(){
+  var i=syncInfo(),cls={LIVE:"sb-live",CONNECTED:"sb-sync",SYNCING:"sb-sync",OFFLINE:"sb-off",ERROR:"sb-err",LOCAL:"sb-off"}[i.state],
+      t=lastOK?new Date(lastOK).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"never",
+      lab={LOCAL:"NOT CONNECTED",LIVE:"CLOUD CONNECTED \u00b7 LIVE",CONNECTED:"CLOUD CONNECTED",SYNCING:"SYNCING",OFFLINE:"OFFLINE",ERROR:"SYNC FAILED"}[i.state];
+  var h="<i class=\"dot\"></i><b>"+lab+"</b>"+(i.state==="LOCAL"?"<small>Cloud not set up - data stays on this device</small>":"<small>last sync "+t+"</small>")+
+    (i.pending&&i.state!=="LOCAL"?"<small>· "+i.pending+" unsent</small>":"")+(i.err?"<small style=\"color:var(--ng)\">· "+E(i.err.slice(0,90))+"</small>":"");
+  var bar=$x("syncBar");if(bar){bar.className="sb "+cls;setHtml(bar,h);}
+  var txt=lab+(i.state==="LOCAL"?"":" · "+t)+(i.pending?" · "+i.pending+" unsent":"");
+  var a=$x("extSaveState"),b=$x("cloudPill");if(a)a.textContent=txt;if(b)b.textContent=txt;
+  var nt=$x("cloudNote");if(nt&&i.err)nt.textContent="Sync problem: "+i.err+" - entries are safe on this device and will retry automatically.";
+}
+function cloudStatus(){renderStatus();}
+function ackSave(label){
+  if(!cfg()){toast("Saved on THIS DEVICE only - Cloud Sync is not set up",true);return;}
+  clearTimeout(cloudT);
+  (function settle(n){return cloudSync().then(function(){if(pendingCount()>0&&!cloudErr&&!netBad&&n<3)return settle(n+1);});})(0).then(function(){
+    var i=syncInfo();
+    if(i.state==="ERROR")toast("Saved on this device - CLOUD SYNC FAILED: "+i.err,true);
+    else if(i.state==="OFFLINE")toast("Saved on this device - OFFLINE. It will upload automatically when internet returns",true);
+    else if(i.pending>0)toast("Saved on this device - cloud upload still pending",true);
+    else toast("Saved & synced to cloud \u2713 "+(label||""));});
+}
+
+/* ----- realtime websocket (Phoenix protocol) ----- */
+var ws=null,hbT=null,wsBackoff=1000,wsRef=0,wsRx=0,wsTimer=null;
+function isJwt(k){return /^eyJ/.test(k);}
+function rtConnect(){
+  var c=cfg();if(!c||!window.WebSocket||!navigator.onLine)return;if(ws&&(ws.readyState===0||ws.readyState===1))return;
+  var sock;try{sock=new WebSocket(c.url.replace(/^http/,"ws").replace(/\/+$/,"")+"/realtime/v1/websocket?apikey="+encodeURIComponent(c.key)+"&vsn=1.0.0");}catch(e){scheduleRt();return;}
+  ws=sock;
+  function send(tp,ev,pl){sock.send(JSON.stringify({topic:tp,event:ev,payload:pl,ref:String(++wsRef)}));}
+  function lost(){if(ws!==sock)return;ws=null;wsOK=false;clearInterval(hbT);renderStatus();scheduleRt();}
+  sock.onopen=function(){wsRx=Date.now();var j={config:{broadcast:{ack:false,self:false},presence:{key:""},postgres_changes:[{event:"*",schema:"public",table:TBL}]}};if(isJwt(c.key))j.access_token=c.key;
+    send("realtime:shpv","phx_join",j);clearInterval(hbT);
+    hbT=setInterval(function(){if(Date.now()-wsRx>70000){try{sock.close();}catch(e){}return;}try{send("phoenix","heartbeat",{});}catch(e){}},25000);};
+  sock.onmessage=function(m){wsRx=Date.now();try{var d=JSON.parse(m.data);
+    if(d.event==="postgres_changes"){clearTimeout(rtT);rtT=setTimeout(function(){forcePull=true;cloudSync();},200);}
+    else if(d.event==="phx_reply"&&d.topic==="realtime:shpv"){var ok=!!(d.payload&&d.payload.status==="ok");wsOK=ok;wsMsg=ok?"":"Realtime join failed";if(ok){wsBackoff=1000;forcePull=true;cloudSync();}renderStatus();}
+    else if(d.event==="system"&&d.payload&&d.payload.status==="error"){wsOK=false;wsMsg=String(d.payload.message||"Realtime error");renderStatus();}
+    else if(d.event==="phx_error"||d.event==="phx_close"){lost();}}catch(e){}};
+  sock.onclose=lost;sock.onerror=lost;
+}
+function scheduleRt(){clearTimeout(wsTimer);wsTimer=setTimeout(rtConnect,wsBackoff);wsBackoff=Math.min(30000,wsBackoff*2);}
+function cloudConnect(){
+  var c=cfg();if(!c)return;
+  if(SY.url!==c.url){SY={synced:{},cursor:"",url:c.url};DIRTY={};BAD={};inited=false;}
+  try{if(!localStorage.getItem("shpv_pre_cloud_backup"))_si.call(localStorage,"shpv_pre_cloud_backup",JSON.stringify({h:localStorage.getItem(HKEY),x:localStorage.getItem(XKEY),t:new Date().toISOString()}));}catch(e){}
+  cloudSync();rtConnect();
+  if(!started){started=true;setInterval(function(){if(document.hidden||!cfg())return;if(!wsOK||Date.now()-lastOK>60000){forcePull=true;cloudSync();}if(!ws)rtConnect();renderStatus();},15000);}
+}
+window.addEventListener("online",function(){netBad=false;wsBackoff=1000;forcePull=true;cloudSync();rtConnect();});
+window.addEventListener("offline",function(){renderStatus();});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&cfg()){forcePull=true;cloudSync();rtConnect();}});
+
+/* ----- confirmed deletes: open a short window in which removals are accepted; explain soft delete ----- */
+var _ask=window.ask;
+window.ask=function(m,label,cb){
+  if(label==="DELETE"){m=String(m).replace(/\s*This cannot be undone\.?/,"")+(cfg()?"\n\nThe report is kept as a recoverable copy (Cloud Sync > Recover deleted).":"\n\nCloud Sync is not set up, so this cannot be recovered.");
+    var c0=cb;cb=function(){intentUntil=Date.now()+20000;if(c0)c0();};}
+  return _ask(m,label,cb);};
+
+/* ----- UI: cloud box ----- */
+$("cloudBtn").addEventListener("click",function(){var b=$x("cloudBox");b.hidden=!b.hidden;var c=cfg();$x("cloudUrl").value=c?c.url:"";$x("cloudKey").value=c?c.key:"";});
+$x("syncBar").addEventListener("click",function(){$("cloudBtn").click();});
+$("cloudSave").addEventListener("click",function(){
+  var u=$x("cloudUrl").value.trim().replace(/\/+$/,""),k=$x("cloudKey").value.trim();
+  if(!/^https:\/\/[^\s/]+$/i.test(u)){toast("Enter the Project URL, e.g. https://abcd.supabase.co",true);return;}
+  if(/^sb_secret_/i.test(k)||/service_role/i.test(k)){toast("That is a SECRET key - never use it here. Use the anon / publishable key.",true);return;}
+  if(k.length<20){toast("Paste the anon / publishable key",true);return;}
+  try{var p=JSON.parse(atob(k.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));if(p.role&&p.role!=="anon"){toast("That key has role '"+p.role+"' - use the anon key only.",true);return;}}catch(e){}
+  wr(CKEY,{url:u,key:k});cloudErr="";netBad=false;if(ws){try{ws.close();}catch(e){}}ws=null;toast("Connecting...");cloudConnect();
+  setTimeout(function(){toast(cloudErr?"Connection problem: "+cloudErr:"Cloud Sync connected",!!cloudErr);},2000);});
+$("cloudNow").addEventListener("click",function(){if(!cfg()){toast("Set up Cloud Sync first",true);return;}forcePull=true;cloudSync().then(function(){toast(cloudErr?"Sync problem: "+cloudErr:"Synced",!!cloudErr);});});
+$("cloudSql").addEventListener("click",function(){copyText(SQL_SCHEMA,"SQL copied - paste it in Supabase > SQL Editor > Run");});
+$("cloudOff").addEventListener("click",function(){ask("Disconnect Cloud Sync on this device? Local reports are kept.","DISCONNECT",function(){try{localStorage.removeItem(CKEY);}catch(e){}window.SHPV_CONFIG={};SY={synced:{},cursor:"",url:""};DIRTY={};if(ws){try{ws.close();}catch(e){}}ws=null;wsOK=false;persist();renderStatus();toast("Disconnected");});});
+var recRows={};
+$("cloudRec").addEventListener("click",function(){
+  if(!cfg()){toast("Set up Cloud Sync first",true);return;}
+  api(TBL+"?deleted=eq.true&select=rkey,kind,station,report_date,shift,pp,deleted_at,version,payload&order=deleted_at.desc&limit=100").then(function(rows){
+    recRows={};(rows||[]).forEach(function(r){recRows[r.rkey]=r;});var cf=rd(CONFKEY,[]);
+    var h=(rows&&rows.length?"<div class=\"tw\"><table><tbody>"+rows.map(function(r){return "<tr><td class=\"l\">"+E(r.station)+" · "+D(r.report_date)+(r.shift?" · Shift "+E(r.shift):"")+(r.pp?" · PP "+E(r.pp):"")+" <small>(deleted "+E(String(r.deleted_at||"").slice(0,16).replace("T"," "))+")</small></td><td><button type=\"button\" class=\"btn ok sm\" data-restore=\""+E(r.rkey)+"\">Restore</button></td></tr>";}).join("")+"</tbody></table></div>":"<div class=\"emp\">No deleted reports.</div>")+
+      (cf.length?"<p class=\"note\">"+cf.length+" conflict backup(s) stored on this device. <button type=\"button\" class=\"btn sec sm\" id=\"cfDl\">Download</button></p>":"");
+    setHtml($x("cloudRecList"),h);}).catch(function(e){toast("Could not load: "+friendly(e),true);});});
+$x("cloudRecList").addEventListener("click",function(e){
+  var d=e.target.closest("[data-restore]");if(d){var r=recRows[d.dataset.restore];if(!r)return;
+    api(TBL+"?on_conflict=rkey&select=rkey,version",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify([{rkey:r.rkey,kind:r.kind,station:r.station,report_date:r.report_date,shift:r.shift,pp:r.pp,payload:r.payload,deleted:false,client_ts:Math.round(Date.now()+offset),base_ver:r.version,updated_by:DEV}])})
+      .then(function(g){if(!g||!g.length){toast("Could not restore - changed elsewhere, reload the list",true);return;}forcePull=true;return cloudSync().then(function(){toast("Report restored");d.closest("tr").remove();});}).catch(function(er){toast("Restore failed: "+friendly(er),true);});return;}
+  if(e.target.id==="cfDl")saveBlob(new Blob([JSON.stringify(rd(CONFKEY,[]),null,2)],{type:"application/json"}),"SHPV_conflict_backups.json");});
+$("cloudBk").addEventListener("click",async function(){
+  if(!cfg()){toast("Set up Cloud Sync first",true);return;}
+  try{var all=[],from="";for(var g=0;g<200;g++){var rows=await api(TBL+"?select=*&order=server_ts.asc&limit=500"+(from?"&server_ts=gt."+encodeURIComponent(from):""))||[];all=all.concat(rows);if(rows.length<500)break;from=rows[rows.length-1].server_ts;}
+    saveBlob(new Blob([JSON.stringify({app:"SHPV-cloud-backup",exportedAt:new Date().toISOString(),count:all.length,rows:all},null,2)],{type:"application/json"}),"SHPV_cloud_backup_"+today()+".json");toast("Cloud backup downloaded ("+all.length+" records)");}
+  catch(e){toast("Backup failed: "+friendly(e),true);}});
+
+/* ---------- control-center dashboard ---------- */
+var SHORT={gl1:"GL-1",str:"STR",gl2:"GL-2",vis:"360°",pre:"PreEL",lam:"LAM",frm:"FRM",tst:"TEST",fel:"F-EL",fg:"FG"},PAL=["#22d3ee","#10b981","#f59e0b","#a78bfa","#f472b6","#60a5fa","#fb7185","#34d399","#fbbf24","#c084fc"];
+function lastHour(n){if(!n||!n.hourly)return "-";for(var i=7;i>=0;i--)if(n.hourly[i]!==null&&n.hourly[i]!==undefined)return ORD[i]+" hr: "+f0(n.hourly[i]);return "-";}
+function cc(t,b){return "<div class=\"cc\"><h3>"+t+"</h3>"+b+"</div>";}
+function renderOverview(){
+  var rs=scopeReports(),sm=summary(rs),rows=sm.rows,by={},f=fvals();rows.forEach(function(r){by[r.s.sid]=r;});
+  var fg=by.fg,fel=by.fel,pre=by.pre,preOK=S(pre.list.map(function(r){return r.okTot||0;})),preNG=S(pre.list.map(function(r){return r.ngTot||0;})),
+      preProd=S(pre.list.map(function(r){return r.okTot!==null?(r.total||0):0;})),dt=S(rows.map(function(r){return r.dt;})),active=rows.filter(function(r){return r.list.length;}).length;
+  var K=[["Total Plant Production",f0(fel.actual),"","Final EL stage output"],["Total FG Output",f0(fg.actual),"k-ok","FG Credit total"],["Plant Target",f0(fg.tv.total),"","1 hr: "+f0(fg.tv.hourly)],
+    ["Target Achievement",fg.ach.toFixed(1)+"%",fg.ach>=100?"k-ok":"k-warn","FG vs target"],["Production Gap",f0(Math.max(0,fg.gap)),fg.gap>0?"k-warn":"k-ok",fg.gap>0?"Short of target":"Target met"],
+    ["Total Downtime",f0(dt)+" min","k-ng","All stations"],["Active Stations",active+" / 10","k-ok",sm.shifts+" shift(s) in view"],["Stations Without Reports",String(10-active),10-active?"k-warn":"k-ok","No report entered"],
+    ["Pre EL OK",f0(preOK),"k-ok","Accepted"],["Pre EL NG",f0(preNG),"k-ng",(preProd?(preNG/preProd*100).toFixed(2):"0.00")+"% of Pre EL"]];
+  var h="<div class=\"note\" style=\"margin-bottom:8px\">Showing: <b>"+(f.date?D(f.date):"All dates")+"</b> · <b>"+(f.shift?"Shift "+f.shift:"All shifts")+"</b>"+(f.station?" · "+E(BYKEY[f.station].label):"")+(f.pp?" · PP “"+E(f.pp)+"”":"")+". Targets are per shift × "+sm.shifts+" shift(s) in view.</div>";
+  h+="<div class=\"kpis10\">"+K.map(function(x){return "<div class=\"kpi "+x[2]+"\"><div class=\"l\">"+x[0]+"</div><div class=\"v\">"+x[1]+"</div><div class=\"u\">"+x[3]+"</div></div>";}).join("")+"</div>";
+  h+="<div class=\"ds\"><h3>Station-wise Live Performance <small style=\"color:var(--mute);text-transform:none\">(tap a station for its report)</small></h3><div class=\"sgrid\">"+rows.map(function(r){
+    var cls=r.status==="Target Achieved"?"ok":r.status==="Below Target"?"wn":r.status==="Stopped"?"ng":"mu";
+    var n=r.list.slice().sort(function(a,b){return (a.date+a.shift).localeCompare(b.date+b.shift);}).pop(),mx=n&&n.hourly?(Math.max.apply(null,n.hourly.map(function(x){return x||0;}))||1):1;
+    var bars=n&&n.hourly&&!n.fg?n.hourly.map(function(v){return "<i style=\"height:"+Math.round((v||0)/mx*100)+"%\"></i>";}).join(""):"";
+    return "<button type=\"button\" class=\"sc s-"+cls+"\" data-act=\"detail\" data-sid=\""+r.s.sid+"\"><div class=\"sh\"><b>"+E(r.s.label)+"</b><span class=\"st "+cls+"\">"+(r.status==="No Entry"?"No Report":r.status)+"</span></div>"+
+      "<div class=\"sm\">"+(n?"Shift "+E(n.shift||"-")+" · "+D(n.date):"No report entered")+"</div><div class=\"sv\">"+f0(r.actual)+"<small> / "+f0(r.tv.total)+" target</small></div><div class=\"pbar\"><i style=\"width:"+Math.min(100,r.ach)+"%\"></i></div>"+
+      "<div class=\"sg\"><span>Achieved <b>"+r.ach.toFixed(1)+"%</b></span><span>Downtime <b>"+f0(r.dt)+" min</b></span></div><div class=\"sm\">"+(n?(n.fg?"FG Total: "+show(n.fg.fgTotal):lastHour(n)):"-")+"</div><div class=\"mb2\">"+bars+"</div></button>";}).join("")+"</div></div>";
+  var labs=rows.map(function(r){return SHORT[r.s.sid];}),cols=rows.map(function(r){return r.status==="Target Achieved"?"#10b981":r.status==="Below Target"?"#f59e0b":r.status==="Stopped"?"#ef4444":"#64748b";}),
+      hl=["H1","H2","H3","H4","H5","H6","H7","H8"],ser=[];
+  rows.forEach(function(r,i){var arr=[0,0,0,0,0,0,0,0],any=false;r.list.forEach(function(n){if(n.fg||!n.hourly)return;n.hourly.forEach(function(v,k){if(v!==null&&v!==undefined){arr[k]+=v;any=true;}});});if(any)ser.push({n:SHORT[r.s.sid],c:PAL[i],v:arr});});
+  var sh=["A","B","C"],byShift=function(pred,val){return sh.map(function(x){return Math.round(S(rs.filter(function(r){return pred(r)&&r.shift===x;}).map(val)));});},
+      all=reports().filter(function(r){return !f.shift||r.shift===f.shift;}),dd={};
+  all.forEach(function(r){var o=dd[r.date]||(dd[r.date]={fg:0,fel:0});if(r.fg)o.fg+=r.fg.fgTotal||0;else if(r.key==="Final EL")o.fel+=r.total||0;});
+  var dk=Object.keys(dd).sort().slice(-14),dl=dk.map(function(k){return k.slice(8)+"/"+k.slice(5,7);});
+  h+="<div class=\"ds\"><h3>Live Charts</h3><div class=\"cgrid\">"+
+    cc("Station-wise production comparison",barChart(labs,rows.map(function(r){return Math.round(r.actual);}),cols))+
+    cc("Hourly production trend",ser.length?leg(ser)+lineChart(hl,ser):empty("No hourly data in view"))+
+    cc("Target vs actual",groupedBar(labs,rows.map(function(r){return Math.round(r.tv.total);}),rows.map(function(r){return Math.round(r.actual);}))+leg([{n:"Target",c:"#64748b"},{n:"Actual",c:"#22d3ee"}]))+
+    cc("Downtime comparison (min)",barChart(labs,rows.map(function(r){return Math.round(r.dt);}),["#ef4444"]))+
+    cc("Shift-wise production",groupedBar(["Shift A","Shift B","Shift C"],byShift(function(r){return r.key==="Final EL";},function(r){return r.total||0;}),byShift(function(r){return !!r.fg;},function(r){return r.fg.fgTotal||0;}))+leg([{n:"Final EL",c:"#64748b"},{n:"FG Credit",c:"#22d3ee"}]))+
+    cc("Daily production trend",dk.length>1?leg([{n:"Final EL",c:"#a78bfa"},{n:"FG",c:"#22d3ee"}])+lineChart(dl,[{n:"Final EL",c:"#a78bfa",v:dk.map(function(k){return dd[k].fel;})},{n:"FG",c:"#22d3ee",v:dk.map(function(k){return dd[k].fg;})}]):(dk.length?barChart(dl,[dd[dk[0]].fel],["#a78bfa"]):empty()))+
+    cc("FG output trend",dk.length?barChart(dl,dk.map(function(k){return dd[k].fg;}),["#10b981"]):empty())+"</div></div>";
+  h+="<div class=\"act\"><button type=\"button\" class=\"btn ok\" data-act=\"copyAll\">Copy All Stations WhatsApp Report</button><button type=\"button\" class=\"btn sec\" data-act=\"xlsxAll\">Download Excel</button><button type=\"button\" class=\"btn sec\" data-act=\"pdfAll\">Download PDF</button></div>";
+  h+="<p class=\"note\">Plant output = Final EL stage; final output = FG Credit. Sequential station outputs are shown individually and never added together. Saved reports sync to every device when Cloud Sync is connected (button at the top); otherwise they stay on this device.</p>";
+  setHtml($x("extOverview"),h);
+}
+window.SHPV_ack=function(l){ackSave(l);};
+window.SHPV={copy:copyText,toast:toast,finalText:finalText,waAll:waAll,waStation:waStation,reports:reports,lastCopy:function(){return lastCopy;},sync:cloudSync,ack:ackSave,info:syncInfo,ST:ST};
+cloudStatus();if(cfg())setTimeout(cloudConnect,300);
+
 /* ---------- init ---------- */
 $x("prodSel").innerHTML=ST.map(function(s,i){return "<option value=\""+E(s.key)+"\">"+(i+1)+". "+E(s.label)+"</option>";}).join("");
 $x("productionStationNav").innerHTML=ST.map(function(s){return "<button type=\"button\" class=\"spill\" data-sid=\""+s.sid+"\">"+E(s.label)+"</button>";}).join("");
@@ -2600,6 +3233,13 @@ var ld=latestDate();$x("xfDate").value=ld||today();setAllDefaults(today(),"",tru
 showDash("overview");
 })();
 
+</script>
+<script>
+(function(){var dp=null,b=document.getElementById("pwaBtn");
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(b)b.hidden=false;});
+if(b)b.addEventListener("click",function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;b.hidden=true;});});
+window.addEventListener("appinstalled",function(){if(b)b.hidden=true;});
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});})();
 </script>
 </body>
 </html>
