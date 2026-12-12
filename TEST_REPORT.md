@@ -1,0 +1,5 @@
+# Test report (login + approval upgrade)
+Real Supabase database (project "Swelect dashboard"), rolled back after testing:
+T1-T17 all PASS: new accounts forced to PENDING/employee even if the browser sends role=super_admin; duplicate Employee ID / email blocked; one-time bootstrap works once, then locks; second Super Admin impossible; anonymous users cannot read/write anything; pending, rejected and deactivated users see 0 production rows and cannot write; employees cannot approve (self or others) or read admin data; direct table updates denied; permitted vs forbidden station writes enforced.
+Browser (4-5 simulated phones, mock Supabase endpoints): 27/27 PASS - login page, wrong password, registration validation, duplicates, pending screen, live admin badge, approve/reject/deactivate/reactivate, role change, view-only Admin, logout; plus the earlier 31/31 live-sync checks re-run behind login.
+NOT verified: real Supabase Auth over the internet (signup/login/password-reset emails), real phones, phase 2 lockdown on the live table (tested in a rolled-back transaction only).
