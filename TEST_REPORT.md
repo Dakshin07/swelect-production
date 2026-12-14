@@ -1,7 +1,5 @@
-# Test report - SHPV CONTROL sidebar upgrade
-Automated browser tests (headless Chromium, desktop 1280x800 + phone 390x844, several simulated users) against a MOCK Supabase; database rules tested separately on the REAL Supabase project (rolled back).
-- Navigation / roles / mobile drawer: 36/36 PASS (menu items per role, separate pages, highlight, titles + breadcrumbs, no reloads, refresh keeps page+login, back button, hash-URL redirect for employees, drawer open/close by hamburger, overlay and close icon, no horizontal scroll on 8 pages at 390px, Excel/PDF/WhatsApp from Reports page).
-- Login / approval workflow: 27/27 PASS.
-- Live multi-user sync + offline + conflicts + all 10 stations + exports: 31/31 PASS.
-- Real database (earlier): 17 security rules PASS.
-NOT verified: real phones, real Supabase Auth traffic from the deployed site, Audit Log with real data, the final lock-down (phase 2) on the live table.
+# Test report - public VIEW LIVE DASHBOARD
+Real Supabase database (rolled back after testing) - 21 checks PASS: visitors (anon key) cannot read, insert, update or delete the production table; cannot read history, profiles, audit log or registration requests; cannot call admin functions or approve users; the public feed returns only live/saved/Pre EL/Final EL/FG/target rows, never backups or deleted rows, and the Stringer cell price is removed; heartbeat table is readable but not writable; pending users see nothing, approved users still read/write, nobody can hard-delete; heartbeat advances on every production write (this drives live updates).
+Browser (simulated phones + desktop, mock server) - 27/27 PASS: login page order (Login, VIEW LIVE DASHBOARD, Create New Account, Forgot Password); public dashboard opens with no login; shows cloud data and ignores data stored on the visitor's device; new entries appear automatically; menu limited to 6 read-only pages + Back to Login; no input/edit/delete/export controls; forged edit/delete/clear clicks blocked; typing #/entry or #/users does not open them; direct write with the public key refused; station detail opens read-only; refresh stays public; Back to Login returns to login and leaves the device's own data untouched; Admin and Employee logins still work; mobile drawer + no horizontal scroll.
+Regression: sync 31/31, login/approval 27/27, navigation 36/36 PASS.
+NOT verified: real phones, real Supabase Realtime for visitors over the internet (tested with a mock socket), the deployed GitHub site.

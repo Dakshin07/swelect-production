@@ -1,6 +1,6 @@
-# SHPV CONTROL sidebar upgrade - what to deploy
-Database: ALREADY updated (audit log + admin-only targets). Nothing to run.
-GitHub: upload ONLY the new `index.html` (replace the old one; same name). Other files are unchanged.
-Then open the site on your phone, pull to refresh (or close and reopen the tab) and you should see the SHPV CONTROL menu.
-Menu pages: Live Dashboard, Production Entry, Today's Reports, Historical Reports, Station Performance, Downtime Analysis, Plan vs Actual, Reports & Downloads, User Management*, Settings*, Audit Log*, Logout.  (* Admin / Super Admin only)
-Security note: the admin-only rules for Settings (targets) are enforced by the database only after the final lock-down script (auth_phase2_lockdown.sql) is applied. User Management and Audit Log data are already protected server-side.
+# Public Live Dashboard - deploy
+Database: ALREADY applied (public_dashboard_and_lockdown.sql). Nothing to run.
+GitHub: upload ONLY the new `index.html` (replace the old one, same name). Wait ~1 minute, reload the site (close and reopen the tab if you still see the old page).
+Then: open the site without logging in -> tap VIEW LIVE DASHBOARD.
+What visitors can see: live production numbers, station reports, hourly/machine data, downtime, plan vs actual, charts, shift data, PP numbers and free-text downtime reasons that employees typed. Visitors cannot see: users, requests, passwords, backups, history, audit log, the Stringer cell price.
+Important: the write lock-down is now ACTIVE. Only approved logged-in users can save data. If your Super Admin login ever fails, tell me - nothing can be written until an approved account exists.
