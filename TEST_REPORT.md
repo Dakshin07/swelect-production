@@ -1,5 +1,15 @@
-# Test report - public VIEW LIVE DASHBOARD
-Real Supabase database (rolled back after testing) - 21 checks PASS: visitors (anon key) cannot read, insert, update or delete the production table; cannot read history, profiles, audit log or registration requests; cannot call admin functions or approve users; the public feed returns only live/saved/Pre EL/Final EL/FG/target rows, never backups or deleted rows, and the Stringer cell price is removed; heartbeat table is readable but not writable; pending users see nothing, approved users still read/write, nobody can hard-delete; heartbeat advances on every production write (this drives live updates).
-Browser (simulated phones + desktop, mock server) - 27/27 PASS: login page order (Login, VIEW LIVE DASHBOARD, Create New Account, Forgot Password); public dashboard opens with no login; shows cloud data and ignores data stored on the visitor's device; new entries appear automatically; menu limited to 6 read-only pages + Back to Login; no input/edit/delete/export controls; forged edit/delete/clear clicks blocked; typing #/entry or #/users does not open them; direct write with the public key refused; station detail opens read-only; refresh stays public; Back to Login returns to login and leaves the device's own data untouched; Admin and Employee logins still work; mobile drawer + no horizontal scroll.
-Regression: sync 31/31, login/approval 27/27, navigation 36/36 PASS.
-NOT verified: real phones, real Supabase Realtime for visitors over the internet (tested with a mock socket), the deployed GitHub site.
+# Test report - bug fix + premium dashboard + data management
+Real Supabase database (every test rolled back; no test data left): 23 checks PASS
+- Employee cannot call any clear/reset function, cannot soft-delete rows directly (RLS), cannot read user details.
+- Normal Admin: can read user details, clear one entry / one station (+shift) / one date; CANNOT reset all.
+- Clear entry: only that entry. Clear station: other stations and other dates untouched. Clear date: other dates untouched.
+- Clearing a non-existent entry returns an error (no fake success). Cleared rows are kept (soft delete, payload preserved) and disappear from the public feed.
+- Super Admin Reset: wrong / empty phrase refused; exact phrase "RESET ALL DATA" clears all production rows, writes the audit log, creates a full backup table first; user accounts, roles, targets/settings intact.
+- A stale device cannot resurrect cleared data (version guard).
+Browser (simulated desktop + phones, stand-in server): 174 checks PASS
+- User Access: every user row opened individually shows the correct name/email/ID/role; Back works (button and browser Back); permissions saved and confirmed from the database; double-click saves once; refresh stays on the same user; invalid id handled; employee blocked; normal Admin read-only.
+- Live Dashboard: exactly the 7 stages in order, no other stations; zero + message for empty dates; date picker, Previous, Next, Today, Shift A/B/C; historical dates show only their own saved data; no double counting; new entries appear live without refresh.
+- Plan vs Actual: all requested columns/blocks from the selected date+shift.
+- Data Management: employee blocked; normal Admin has no reset; Super Admin entry/station/date clears; failed server call shows FAILED, never success; reset requires the exact phrase; users intact; new entries work after reset and appear live.
+- Regression: sync 31, login/approval 27, navigation 36, public dashboard 27 PASS.
+NOT verified: real Android phones, the deployed GitHub site, real Supabase Auth + Realtime over the internet, your Plan vs Actual image (not received).
